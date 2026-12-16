@@ -1,0 +1,5105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The Last Letter: Ashworth Manor</title>
+<style>
+/* ==========================================================================
+   1. THEME, PALETTE & TYPOGRAPHY
+   ========================================================================== */
+:root {
+  --bg-deep: #0b100e;
+  --bg-green: #14201b;
+  --bg-moss: #1d2c25;
+  --stone-dark: #252a27;
+  --stone-grey: #58615b;
+  --dust-grey: #8d968e;
+  --mist-silver: #bcc4bc;
+  --amber: #d49b4b;
+  --amber-bright: #f2c57c;
+  --amber-dim: #7a5526;
+  --parchment: #e5d7ba;
+  --parchment-dark: #c9b58e;
+  --ink: #272018;
+  --crimson: #7a2e2e;
+  --serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, "Times New Roman", Times, serif;
+  --ui-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
+  --transition-slow: 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--mist-silver);
+  font-family: var(--serif);
+  line-height: 1.5;
+}
+
+button {
+  font-family: var(--serif);
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   2. ATMOSPHERIC OVERLAYS (RAIN, LIGHTNING, VIGNETTE, FILM GRAIN)
+   ========================================================================== */
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at center, #18231e 0%, #090d0b 100%);
+  overflow: hidden;
+}
+
+.film-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  z-index: 90;
+  opacity: 0.055;
+  background-image:
+    repeating-radial-gradient(circle at 17% 32%, rgba(255,255,255,0.45) 0, rgba(0,0,0,0) 1.5px),
+    repeating-radial-gradient(circle at 81% 67%, rgba(0,0,0,0.6) 0, rgba(255,255,255,0) 2px);
+  background-size: 6px 6px, 9px 9px;
+  animation: grainShift 0.45s steps(3) infinite;
+}
+
+@keyframes grainShift {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-1%, 1%); }
+  66% { transform: translate(1%, -1%); }
+  100% { transform: translate(0, 0); }
+}
+
+.vignette {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: radial-gradient(circle at 50% 48%, transparent 45%, rgba(4, 7, 6, 0.72) 88%, rgba(2, 4, 3, 0.94) 100%);
+}
+
+.lightning-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  background: rgba(218, 232, 240, 0);
+  transition: background 0.08s ease-out;
+}
+
+.lightning-overlay.flash {
+  background: rgba(218, 232, 240, 0.22);
+}
+
+.rain-canvas-layer {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  opacity: 0.35;
+  overflow: hidden;
+}
+
+.rain-streak {
+  position: absolute;
+  width: 1px;
+  height: 60px;
+  background: linear-gradient(to bottom, transparent, rgba(190, 210, 204, 0.5), transparent);
+  animation: rainFall linear infinite;
+}
+
+@keyframes rainFall {
+  0% { transform: translate3d(0, -80px, 0) rotate(9deg); }
+  100% { transform: translate3d(-45px, 110vh, 0) rotate(9deg); }
+}
+
+.motes-layer {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 22;
+  overflow: hidden;
+}
+
+.dust-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 197, 124, 0.85) 0%, rgba(212, 155, 75, 0) 72%);
+  animation: floatMote linear infinite;
+}
+
+@keyframes floatMote {
+  0% { transform: translate3d(0, 18px, 0) scale(0.8); opacity: 0; }
+  25% { opacity: 0.65; }
+  75% { opacity: 0.45; }
+  100% { transform: translate3d(26px, -75px, 0) scale(1.25); opacity: 0; }
+}
+
+.candle-breathe {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 76;
+  background: radial-gradient(circle at 50% 42%, rgba(212, 155, 75, 0.06) 0%, transparent 62%);
+  animation: candlePulse 6.5s ease-in-out infinite;
+}
+
+@keyframes candlePulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.95; }
+}
+
+.discovery-toast {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translate(-50%, -18px);
+  z-index: 120;
+  pointer-events: none;
+  padding: 10px 20px;
+  background: linear-gradient(180deg, rgba(28, 39, 33, 0.96), rgba(14, 21, 18, 0.98));
+  border: 1px solid rgba(242, 197, 124, 0.72);
+  border-radius: 4px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8), 0 0 24px rgba(212, 155, 75, 0.25);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.discovery-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.discovery-toast-kicker {
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.discovery-toast-title {
+  font-size: 0.96rem;
+  color: var(--parchment);
+  margin-top: 2px;
+}
+
+.tap-ring {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(242, 197, 124, 0.9);
+  pointer-events: none;
+  z-index: 130;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: tapExpand 0.55s ease-out forwards;
+}
+
+@keyframes tapExpand {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(3.1); opacity: 0; }
+}
+
+.progress-pill {
+  padding: 5px 9px;
+  border: 1px solid rgba(212, 155, 75, 0.32);
+  border-radius: 4px;
+  background: rgba(15, 22, 19, 0.88);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--amber-bright);
+  white-space: nowrap;
+}
+
+@media (max-width: 780px) {
+  .progress-pill { display: none; }
+}
+
+/* ==========================================================================
+   3. SCREENS (TITLE, INTRO, GAME, ENDING)
+   ========================================================================== */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  z-index: 20;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* Title Screen */
+#title-screen {
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(212, 155, 75, 0.09), transparent 55%),
+    linear-gradient(180deg, #0b110f 0%, #121c18 60%, #090d0b 100%);
+}
+
+.title-crest {
+  width: 112px;
+  height: 112px;
+  margin-bottom: 14px;
+  opacity: 0.95;
+  filter: drop-shadow(0 0 22px rgba(212, 155, 75, 0.38));
+  animation: crestFloat 5.2s ease-in-out infinite;
+}
+
+@keyframes crestFloat {
+  0%, 100% { transform: translateY(0); filter: drop-shadow(0 0 18px rgba(212, 155, 75, 0.3)); }
+  50% { transform: translateY(-4px); filter: drop-shadow(0 0 28px rgba(242, 197, 124, 0.5)); }
+}
+
+.title-eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 8px;
+}
+
+.title-main {
+  font-size: clamp(2rem, 5.5vw, 3.6rem);
+  font-weight: normal;
+  letter-spacing: 0.06em;
+  color: var(--parchment);
+  margin: 0;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+}
+
+.title-sub {
+  font-size: clamp(1rem, 2.5vw, 1.35rem);
+  font-style: italic;
+  color: var(--dust-grey);
+  margin: 6px 0 28px;
+  letter-spacing: 0.08em;
+}
+
+.title-epigraph {
+  max-width: 520px;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--mist-silver);
+  opacity: 0.85;
+  margin: 0 auto 30px;
+  padding: 14px 18px;
+  border-top: 1px solid rgba(212, 155, 75, 0.25);
+  border-bottom: 1px solid rgba(212, 155, 75, 0.25);
+}
+
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.gothic-btn {
+  min-height: 48px;
+  padding: 12px 22px;
+  border: 1px solid rgba(212, 155, 75, 0.45);
+  background: linear-gradient(180deg, rgba(29, 44, 37, 0.92), rgba(15, 23, 20, 0.96));
+  color: var(--parchment);
+  font-size: 1rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gothic-btn:hover:not(:disabled) {
+  border-color: var(--amber-bright);
+  box-shadow: 0 0 18px rgba(212, 155, 75, 0.24);
+  transform: translateY(-1px);
+}
+
+.gothic-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.gothic-btn.secondary {
+  border-color: rgba(141, 150, 142, 0.38);
+  color: var(--mist-silver);
+  background: rgba(18, 25, 22, 0.85);
+}
+
+.gothic-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.title-note {
+  margin-top: 22px;
+  font-size: 0.78rem;
+  color: var(--dust-grey);
+  letter-spacing: 0.05em;
+}
+
+/* Intro Cinematic */
+#intro-screen {
+  justify-content: center;
+  align-items: center;
+  padding: 28px;
+  background: radial-gradient(circle at 50% 45%, #16211c 0%, #070a09 100%);
+}
+
+.intro-card {
+  max-width: 620px;
+  width: 100%;
+  text-align: center;
+  padding: 28px 22px;
+}
+
+.intro-text {
+  font-size: clamp(1.06rem, 2.4vw, 1.32rem);
+  color: var(--parchment);
+  line-height: 1.8;
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.intro-text.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.intro-controls {
+  margin-top: 28px;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   4. MAIN GAMEPLAY LAYOUT (MOBILE PORTRAIT + DESKTOP)
+   ========================================================================== */
+#game-screen {
+  justify-content: space-between;
+}
+
+/* Top HUD Bar */
+.hud-top {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: linear-gradient(180deg, rgba(8, 12, 10, 0.96) 0%, rgba(12, 18, 15, 0.88) 100%);
+  border-bottom: 1px solid rgba(212, 155, 75, 0.22);
+  flex-shrink: 0;
+}
+
+.room-heading {
+  min-width: 0;
+  flex: 1;
+}
+
+.room-title {
+  font-size: clamp(0.92rem, 2.3vw, 1.15rem);
+  color: var(--parchment);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.room-subtitle {
+  font-size: 0.74rem;
+  font-style: italic;
+  color: var(--dust-grey);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hud-pill {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(141, 150, 142, 0.34);
+  background: rgba(20, 30, 26, 0.9);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  color: var(--parchment);
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+
+.hud-pill:hover {
+  border-color: var(--amber);
+}
+
+.hud-pill.highlight {
+  border-color: var(--amber-bright);
+  box-shadow: 0 0 12px rgba(212, 155, 75, 0.35);
+}
+
+.hud-pill .badge-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber-bright);
+  box-shadow: 0 0 6px var(--amber-bright);
+}
+
+.hud-label {
+  display: inline;
+}
+
+@media (max-width: 600px) {
+  .hud-label { display: none; }
+  .hud-pill { padding: 6px 8px; }
+}
+
+/* Scene Viewport */
+.scene-stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #080c0a;
+}
+
+.scene-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 1180px;
+  max-height: 100%;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+}
+
+.scene-parallax {
+  position: absolute;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  transition: transform 0.28s ease-out;
+}
+
+.scene-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Interactive Hotspots */
+.hotspot {
+  cursor: pointer;
+  transition: filter 0.25s ease, opacity 0.25s ease;
+}
+
+.hotspot-glow {
+  fill: rgba(212, 155, 75, 0.08);
+  stroke: rgba(242, 197, 124, 0.38);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  transition: fill 0.22s ease, stroke 0.22s ease, stroke-opacity 0.22s ease;
+  animation: hotspotPulse 3.6s ease-in-out infinite;
+}
+
+.hotspot:hover .hotspot-glow,
+.hotspot:active .hotspot-glow {
+  fill: rgba(212, 155, 75, 0.2);
+  stroke: rgba(242, 197, 124, 0.9);
+  stroke-width: 2.2;
+}
+
+@keyframes hotspotPulse {
+  0%, 100% { stroke-opacity: 0.25; fill-opacity: 0.4; }
+  50% { stroke-opacity: 0.72; fill-opacity: 1; }
+}
+
+.hotspot-label-tag {
+  position: absolute;
+  pointer-events: none;
+  z-index: 35;
+  padding: 4px 10px;
+  background: rgba(10, 15, 13, 0.92);
+  border: 1px solid rgba(212, 155, 75, 0.45);
+  color: var(--parchment);
+  font-size: 0.78rem;
+  border-radius: 3px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -115%);
+  transition: opacity 0.18s ease;
+}
+
+.hotspot-label-tag.visible {
+  opacity: 1;
+}
+
+/* Dark Room Overlay (Cellar & Attic) */
+.darkness-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  transition: opacity 0.55s ease, background 0.25s ease;
+}
+
+.darkness-veil.pitch-dark {
+  pointer-events: auto;
+  background: radial-gradient(circle at 50% 50%, rgba(10, 14, 12, 0.91) 0%, rgba(3, 5, 4, 0.985) 68%);
+}
+
+.darkness-veil.lamp-lit {
+  pointer-events: none;
+  background: radial-gradient(circle at var(--lamp-x, 50%) var(--lamp-y, 50%),
+    rgba(242, 197, 124, 0.08) 0%,
+    rgba(212, 155, 75, 0.03) 26%,
+    rgba(5, 8, 7, 0.62) 60%,
+    rgba(3, 5, 4, 0.88) 100%);
+}
+
+.dark-prompt-box {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 14px;
+}
+
+.dark-prompt-box.active {
+  display: flex;
+}
+
+.dark-prompt-box p {
+  max-width: 360px;
+  color: var(--mist-silver);
+  font-style: italic;
+  margin: 0;
+  text-shadow: 0 2px 10px #000;
+}
+
+/* Transition Curtain */
+.room-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: #050807;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.room-curtain.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Narration & Subtitle Strip */
+.narration-bar {
+  position: relative;
+  z-index: 38;
+  min-height: 54px;
+  padding: 8px 14px;
+  background: rgba(9, 13, 11, 0.94);
+  border-top: 1px solid rgba(141, 150, 142, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 3px;
+}
+
+.narration-text {
+  font-size: clamp(0.86rem, 2.1vw, 0.98rem);
+  color: var(--parchment);
+  max-width: 780px;
+}
+
+.subtitle-text {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--amber-bright);
+  min-height: 1.1em;
+  opacity: 0.92;
+}
+
+/* Bottom HUD Dock (1-Slot Inventory, Oil Lamp, Room Doors) */
+.hud-bottom {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: linear-gradient(0deg, rgba(6, 9, 8, 0.98) 0%, rgba(12, 18, 15, 0.94) 100%);
+  border-top: 1px solid rgba(212, 155, 75, 0.24);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.gear-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* One-Slot Held Item */
+.item-slot-btn {
+  min-height: 48px;
+  min-width: 145px;
+  max-width: 220px;
+  padding: 6px 10px;
+  border: 1px solid rgba(212, 155, 75, 0.36);
+  border-radius: 4px;
+  background: rgba(18, 27, 23, 0.95);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.item-slot-btn.has-item {
+  border-color: var(--amber-bright);
+  box-shadow: 0 0 12px rgba(212, 155, 75, 0.2);
+}
+
+.item-slot-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(141, 150, 142, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.item-slot-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.item-slot-kicker {
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dust-grey);
+}
+
+.item-slot-name {
+  font-size: 0.8rem;
+  color: var(--parchment);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Oil Lamp Gauge */
+.lamp-btn {
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 1px solid rgba(141, 150, 142, 0.35);
+  border-radius: 4px;
+  background: rgba(18, 27, 23, 0.95);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.lamp-btn.lit {
+  border-color: var(--amber-bright);
+  box-shadow: 0 0 14px rgba(242, 197, 124, 0.3);
+}
+
+.lamp-btn.low {
+  border-color: #b84a39;
+}
+
+.lamp-gauge-wrap {
+  width: 72px;
+}
+
+.lamp-gauge-label {
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dust-grey);
+  display: flex;
+  justify-content: space-between;
+}
+
+.lamp-gauge-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lamp-gauge-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #9a6224, #f2c57c);
+  transition: width 0.3s ease;
+}
+
+/* Room Navigation Bar */
+.room-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 2px;
+}
+
+.room-tab {
+  min-height: 40px;
+  padding: 5px 7px;
+  border: 1px solid rgba(141, 150, 142, 0.28);
+  border-radius: 3px;
+  background: rgba(16, 23, 20, 0.9);
+  font-size: 0.72rem;
+  color: var(--mist-silver);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.room-tab.current {
+  border-color: var(--amber);
+  background: rgba(38, 52, 44, 0.95);
+  color: var(--parchment);
+}
+
+.room-tab.locked {
+  opacity: 0.42;
+}
+
+@media (max-width: 720px) {
+  .hud-bottom {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .gear-group {
+    justify-content: space-between;
+  }
+  .item-slot-btn {
+    flex: 1;
+    max-width: none;
+  }
+  .room-nav {
+    justify-content: space-between;
+  }
+  .room-tab {
+    flex: 1;
+    justify-content: center;
+    font-size: 0.7rem;
+    padding: 5px 6px;
+  }
+}
+
+/* ==========================================================================
+   5. MODALS (LETTER, JIGSAW, PUZZLES, TAPE PLAYER, NOTEBOOK, PAUSE)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(4, 7, 6, 0.84);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  background: linear-gradient(180deg, #16211c 0%, #0e1512 100%);
+  border: 1px solid rgba(212, 155, 75, 0.4);
+  border-radius: 5px;
+  box-shadow: var(--ui-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-panel.parchment-theme {
+  background:
+    radial-gradient(circle at 25% 20%, rgba(255, 248, 232, 0.35), transparent 60%),
+    linear-gradient(180deg, #eadec4 0%, #d8c49e 100%);
+  color: var(--ink);
+  border-color: #8f7248;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(212, 155, 75, 0.25);
+}
+
+.parchment-theme .modal-header {
+  border-bottom-color: rgba(39, 32, 24, 0.2);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.08rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.modal-close {
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid rgba(141, 150, 142, 0.4);
+  border-radius: 3px;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.parchment-theme .modal-close {
+  border-color: rgba(39, 32, 24, 0.35);
+  color: var(--ink);
+}
+
+.modal-body {
+  padding: 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Letter Fragments Styling */
+.letter-sheet {
+  max-width: 580px;
+  margin: 0 auto;
+  padding: 8px 6px;
+}
+
+.letter-salutation {
+  font-style: italic;
+  font-size: 1.08rem;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(39, 32, 24, 0.28);
+}
+
+.letter-fragment-block {
+  margin: 14px 0;
+  padding: 12px 14px;
+  background: rgba(255, 250, 238, 0.36);
+  border-left: 3px solid #7c562c;
+  border-radius: 2px;
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+.letter-fragment-block.missing {
+  background: rgba(39, 32, 24, 0.07);
+  border-left-color: rgba(39, 32, 24, 0.22);
+  color: rgba(39, 32, 24, 0.52);
+  font-style: italic;
+}
+
+.letter-fragment-block.final-page {
+  border-left-color: var(--crimson);
+  background: rgba(255, 244, 224, 0.65);
+}
+
+.letter-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6b4c28;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+/* Jigsaw Fragment Assembly */
+.jigsaw-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+
+.jigsaw-board {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 4 / 3;
+  background: rgba(255, 248, 234, 0.45);
+  border: 2px dashed rgba(39, 32, 24, 0.32);
+  border-radius: 4px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.jigsaw-slots-grid {
+  position: absolute;
+  inset: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+}
+
+.jigsaw-slot {
+  border: 2px dashed rgba(39, 32, 24, 0.28);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+  font-size: 0.78rem;
+  color: rgba(39, 32, 24, 0.55);
+  background: rgba(39, 32, 24, 0.04);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.jigsaw-slot.target-active {
+  border-color: #8c5a20;
+  background: rgba(212, 155, 75, 0.22);
+}
+
+.jigsaw-slot.filled {
+  border-style: solid;
+  border-color: #7c562c;
+  background: rgba(248, 239, 218, 0.92);
+  color: var(--ink);
+  font-style: italic;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.jigsaw-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.jigsaw-piece {
+  min-width: 125px;
+  max-width: 210px;
+  min-height: 54px;
+  padding: 9px 12px;
+  background: linear-gradient(135deg, #f3e8d0 0%, #dcc59b 100%);
+  color: var(--ink);
+  border: 1px solid #7c562c;
+  clip-path: polygon(2% 6%, 97% 0%, 100% 92%, 94% 100%, 4% 96%, 0% 14%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  font-size: 0.8rem;
+  font-style: italic;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.jigsaw-piece.selected {
+  outline: 2px solid #8c5a20;
+  transform: scale(1.04);
+  box-shadow: 0 6px 16px rgba(140, 90, 32, 0.35);
+}
+
+.jigsaw-piece.dragging {
+  position: fixed;
+  z-index: 250;
+  pointer-events: none;
+  cursor: grabbing;
+  transform: scale(1.06) rotate(-1deg);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+}
+
+.jigsaw-piece.placed {
+  display: none;
+}
+
+/* Puzzle Specific Widgets */
+.puzzle-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.puzzle-desc {
+  margin: 0;
+  color: var(--mist-silver);
+  font-size: 0.94rem;
+}
+
+.planter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .planter-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.planter-slot {
+  min-height: 112px;
+  padding: 10px 8px;
+  border: 1px dashed rgba(212, 155, 75, 0.45);
+  border-radius: 4px;
+  background: rgba(14, 21, 18, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.planter-slot.filled {
+  border-style: solid;
+  border-color: var(--amber);
+  background: rgba(29, 44, 37, 0.92);
+}
+
+/* Piano Keyboard */
+.piano-frame {
+  background: #140f0c;
+  border: 2px solid #593e24;
+  border-radius: 5px;
+  padding: 14px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.piano-keys {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 480px;
+  height: 160px;
+}
+
+.piano-white {
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(180deg, #ede5d4 0%, #d2c5ab 100%);
+  border: 1px solid #3c3227;
+  border-radius: 0 0 5px 5px;
+  color: #2b2218;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+  font-weight: bold;
+  font-size: 0.95rem;
+  position: relative;
+  z-index: 1;
+}
+
+.piano-white:active, .piano-white.pressed {
+  background: linear-gradient(180deg, #d8c8a8 0%, #b8a47e 100%);
+  transform: translateY(2px);
+}
+
+.piano-black-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.piano-black {
+  position: absolute;
+  top: 0;
+  width: 8.5%;
+  height: 58%;
+  background: linear-gradient(180deg, #2a2826 0%, #0d0c0b 100%);
+  border: 1px solid #000;
+  border-radius: 0 0 4px 4px;
+  pointer-events: auto;
+  transform: translateX(-50%);
+}
+
+.piano-black:active, .piano-black.pressed {
+  background: #3d3833;
+}
+
+.note-sequence-dots {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.86rem;
+  color: var(--amber-bright);
+}
+
+/* Combination Dials */
+.dials-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dial-unit {
+  width: 78px;
+  background: rgba(15, 22, 19, 0.95);
+  border: 1px solid rgba(212, 155, 75, 0.42);
+  border-radius: 5px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.dial-unit.wide {
+  width: 112px;
+}
+
+.dial-step-btn {
+  width: 100%;
+  min-height: 36px;
+  background: rgba(34, 48, 41, 0.9);
+  border: 1px solid rgba(141, 150, 142, 0.35);
+  border-radius: 3px;
+  font-size: 1rem;
+  color: var(--parchment);
+}
+
+.dial-value {
+  font-size: 1.35rem;
+  color: var(--amber-bright);
+  padding: 6px 2px;
+  text-align: center;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Music Box Visual Pitch Bars */
+.musicbox-stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 14px;
+  height: 100px;
+  padding: 12px;
+  background: rgba(8, 12, 10, 0.85);
+  border: 1px solid rgba(212, 155, 75, 0.3);
+  border-radius: 4px;
+}
+
+.pitch-pillar {
+  width: 44px;
+  border-radius: 3px 3px 0 0;
+  background: rgba(141, 150, 142, 0.25);
+  border: 1px solid rgba(212, 155, 75, 0.35);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  font-size: 0.74rem;
+  color: var(--mist-silver);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.pitch-pillar.ringing {
+  background: rgba(242, 197, 124, 0.65);
+  color: #120d07;
+  box-shadow: 0 0 18px rgba(242, 197, 124, 0.7);
+}
+
+/* Clock & Mirror Controls */
+.clock-ui {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.clock-readout {
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+  color: var(--amber-bright);
+}
+
+.clock-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.mirror-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.mirror-slider-wrap input[type="range"] {
+  width: 100%;
+  max-width: 380px;
+  accent-color: var(--amber);
+  height: 36px;
+}
+
+/* Walkman Cassette Player */
+.walkman-box {
+  background: linear-gradient(180deg, #1b201e 0%, #101412 100%);
+  border: 1px solid rgba(212, 155, 75, 0.4);
+  border-radius: 6px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cassette-window {
+  background: #0b0e0d;
+  border: 1px solid #3f4742;
+  border-radius: 4px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.spool {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px dashed var(--amber);
+}
+
+.spool.spinning {
+  animation: spinSpool 2.4s linear infinite;
+}
+
+@keyframes spinSpool {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.tape-transcript {
+  padding: 12px;
+  background: rgba(11, 16, 14, 0.88);
+  border-left: 3px solid var(--amber);
+  color: var(--parchment);
+  font-style: italic;
+  min-height: 76px;
+  line-height: 1.6;
+}
+
+.tape-btn-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 500px) {
+  .tape-btn-row { grid-template-columns: 1fr; }
+}
+
+/* Notebook & Keepsakes */
+.notebook-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.notebook-entry {
+  padding: 10px 12px;
+  border-bottom: 1px dashed rgba(39, 32, 24, 0.25);
+}
+
+.keepsake-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.keepsake-card {
+  padding: 10px;
+  border: 1px solid rgba(39, 32, 24, 0.28);
+  border-radius: 4px;
+  background: rgba(255, 250, 236, 0.45);
+}
+
+.keepsake-card.locked {
+  opacity: 0.45;
+  font-style: italic;
+}
+
+/* ==========================================================================
+   6. FINAL CHOICE & ENDING SCREENS
+   ========================================================================== */
+#ending-screen {
+  overflow-y: auto;
+  padding: 24px 16px 40px;
+  align-items: center;
+  background: radial-gradient(circle at 50% 25%, #192520 0%, #070b09 100%);
+}
+
+.ending-container {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+  text-align: center;
+}
+
+.ending-art-frame {
+  width: 100%;
+  max-width: 620px;
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(212, 155, 75, 0.45);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: var(--ui-shadow);
+  background: #0c1210;
+}
+
+.ending-prose {
+  font-size: 1.03rem;
+  line-height: 1.85;
+  color: var(--parchment);
+  text-align: left;
+  padding: 16px 20px;
+  background: rgba(14, 20, 17, 0.85);
+  border: 1px solid rgba(141, 150, 142, 0.25);
+  border-radius: 4px;
+}
+
+.choice-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.choice-card {
+  text-align: left;
+  padding: 16px 18px;
+  border: 1px solid rgba(212, 155, 75, 0.42);
+  background: linear-gradient(180deg, rgba(25, 38, 32, 0.94), rgba(14, 20, 18, 0.97));
+  border-radius: 4px;
+  transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+
+.choice-card:hover {
+  border-color: var(--amber-bright);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(212, 155, 75, 0.2);
+}
+
+.choice-card.true-path {
+  border-color: #d4b06a;
+  background: linear-gradient(180deg, rgba(40, 48, 34, 0.95), rgba(18, 24, 18, 0.98));
+}
+
+.true-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid var(--amber-bright);
+  color: var(--amber-bright);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border-radius: 20px;
+}
+
+.credits-box {
+  width: 100%;
+  padding: 18px;
+  border-top: 1px solid rgba(212, 155, 75, 0.3);
+  border-bottom: 1px solid rgba(212, 155, 75, 0.3);
+  color: var(--dust-grey);
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Atmospheric Overlays -->
+  <div class="rain-canvas-layer" id="rain-layer" aria-hidden="true"></div>
+  <div class="motes-layer" id="motes-layer" aria-hidden="true"></div>
+  <div class="lightning-overlay" id="lightning-layer" aria-hidden="true"></div>
+  <div class="candle-breathe" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="discovery-toast" id="discovery-toast" aria-live="polite">
+    <div class="discovery-toast-kicker" id="toast-kicker">Discovered</div>
+    <div class="discovery-toast-title" id="toast-title"></div>
+  </div>
+
+  <!-- ======================================================================
+       SCREEN 1: TITLE SCREEN
+       ====================================================================== -->
+  <section id="title-screen" class="screen active">
+    <svg class="title-crest" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="none" stroke="#d49b4b" stroke-width="1.2" stroke-opacity="0.6"/>
+      <circle cx="60" cy="60" r="46" fill="none" stroke="#8d968e" stroke-width="0.8" stroke-dasharray="3 4"/>
+      <path d="M28 42 L60 66 L92 42 L92 80 L28 80 Z" fill="#1d2c25" stroke="#d49b4b" stroke-width="1.4"/>
+      <path d="M28 42 L60 66 L92 42" fill="none" stroke="#f2c57c" stroke-width="1.4"/>
+      <circle cx="60" cy="66" r="8" fill="#7a2e2e" stroke="#d49b4b" stroke-width="1"/>
+      <path d="M60 20 C56 28, 56 34, 60 37 C64 34, 64 28, 60 20 Z" fill="#f2c57c" opacity="0.85"/>
+    </svg>
+    <div class="title-eyebrow">6 Locked Rooms &bull; 1 Torn Letter &bull; 3 Endings</div>
+    <h1 class="title-main">THE LAST LETTER</h1>
+    <div class="title-sub">Ashworth Manor</div>
+    <p class="title-epigraph">
+      They told you your mother vanished in 1978. Tonight you inherit the manor&mdash;and find her torn final letter: &ldquo;What I hid in this house, I hid to keep you safe&hellip;&rdquo;
+    </p>
+    <div class="btn-stack">
+      <button class="gothic-btn" id="btn-continue" disabled>Continue Mystery</button>
+      <button class="gothic-btn" id="btn-new-game">Enter the Manor</button>
+      <button class="gothic-btn secondary" id="btn-title-guide">How to Play</button>
+      <button class="gothic-btn secondary" id="btn-title-audio">Sound: Tap to Enable</button>
+    </div>
+    <div class="title-note">Headphones recommended &bull; Autosaves locally &bull; Full subtitles included</div>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 2: INTRO CINEMATIC
+       ====================================================================== -->
+  <section id="intro-screen" class="screen">
+    <div class="intro-card">
+      <div class="title-eyebrow" id="intro-step-label">October 1998</div>
+      <div class="intro-text" id="intro-text"></div>
+      <div class="intro-controls">
+        <button class="gothic-btn" id="btn-intro-next">Continue</button>
+        <button class="gothic-btn secondary" id="btn-intro-skip">Skip Intro</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 3: MAIN GAMEPLAY
+       ====================================================================== -->
+  <section id="game-screen" class="screen">
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="room-heading">
+        <div class="room-title" id="hud-room-name">Conservatory</div>
+        <div class="room-subtitle" id="hud-room-sub">Cracked glass &amp; rain on the roof</div>
+      </div>
+      <div class="hud-actions">
+        <div class="progress-pill" id="progress-pill" title="Restored Letter &amp; Keepsakes">Truth 0/6 &bull; &#9733; 0/5</div>
+        <button class="hud-pill" id="btn-letter" title="Read Mother's Letter">
+          <span>&#9993;</span><span class="hud-label">Letter</span>
+          <span class="badge-dot" id="letter-badge" style="display:none"></span>
+        </button>
+        <button class="hud-pill" id="btn-walkman" title="Margaret's Cassette Tapes">
+          <span>&#9654;&#65038;</span><span class="hud-label">Tapes</span>
+        </button>
+        <button class="hud-pill" id="btn-notebook" title="Notebook &amp; Keepsakes">
+          <span>&#128214;</span><span class="hud-label">Notes</span>
+          <span class="badge-dot" id="notes-badge" style="display:none"></span>
+        </button>
+        <button class="hud-pill" id="btn-guide" title="How to Play">
+          <span>?</span><span class="hud-label">Guide</span>
+        </button>
+        <button class="hud-pill" id="btn-pause" title="Menu &amp; Audio">&#9776;</button>
+      </div>
+    </header>
+
+    <!-- Main Interactive Scene Viewport -->
+    <main class="scene-stage-wrap">
+      <div class="scene-stage" id="scene-stage">
+        <div class="scene-parallax" id="scene-parallax"></div>
+        <div class="darkness-veil" id="darkness-veil"></div>
+        <div class="dark-prompt-box" id="dark-prompt-box">
+          <p id="dark-prompt-msg">Pitch darkness swallows the stone walls. Light your oil lamp to see.</p>
+          <button class="gothic-btn" id="btn-quick-lamp">Light Oil Lamp</button>
+        </div>
+        <div class="hotspot-label-tag" id="hotspot-tooltip"></div>
+        <div class="room-curtain" id="room-curtain"></div>
+      </div>
+    </main>
+
+    <!-- Narration & Accessibility Subtitles -->
+    <div class="narration-bar" aria-live="polite">
+      <div class="narration-text" id="narration-text">The brass latch clicks behind you as rain drums on the glass roof.</div>
+      <div class="subtitle-text" id="subtitle-text"></div>
+    </div>
+
+    <!-- Bottom HUD: 1-Slot Inventory, Oil Lamp, Room Map -->
+    <footer class="hud-bottom">
+      <div class="gear-group">
+        <button class="item-slot-btn" id="btn-item-slot" title="Carried Item (1 Slot Max)">
+          <div class="item-slot-icon" id="item-slot-icon">&mdash;</div>
+          <div class="item-slot-meta">
+            <div class="item-slot-kicker">Carried (1 Slot)</div>
+            <div class="item-slot-name" id="item-slot-name">Hands Empty</div>
+          </div>
+        </button>
+        <button class="lamp-btn" id="btn-lamp" title="Oil Lamp">
+          <span id="lamp-flame-icon">&#128294;</span>
+          <div class="lamp-gauge-wrap">
+            <div class="lamp-gauge-label">
+              <span>Lamp</span>
+              <span id="lamp-pct">100%</span>
+            </div>
+            <div class="lamp-gauge-track">
+              <div class="lamp-gauge-fill" id="lamp-gauge-fill"></div>
+            </div>
+          </div>
+        </button>
+      </div>
+      <nav class="room-nav" id="room-nav" aria-label="Rooms of Ashworth Manor"></nav>
+    </footer>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 4: FINAL CHOICE & ENDINGS
+       ====================================================================== -->
+  <section id="ending-screen" class="screen">
+    <div class="ending-container" id="ending-container"></div>
+  </section>
+
+  <!-- ======================================================================
+       REUSABLE MODAL CONTAINER
+       ====================================================================== -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel" id="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">Inspection</h2>
+        <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+</div>
+<script>
+/* ==========================================================================
+   SECTION 1: AUDIO ENGINE (100% PROCEDURAL WEB AUDIO API)
+   ========================================================================== */
+const AudioEngine = (() => {
+  let ctx = null;
+  let masterGain = null;
+  let reverbNode = null;
+  let reverbGain = null;
+  let noiseBuffer = null;
+  let ambientStarted = false;
+  let rainGain = null;
+  let windGain = null;
+  let humGain = null;
+  let muted = false;
+  let volume = 0.75;
+  let subtitleTimer = null;
+  let scoreStep = 0;
+
+  function emitSubtitle(text, ms = 3600) {
+    const el = document.getElementById('subtitle-text');
+    if (!el || !text) return;
+    el.textContent = text;
+    clearTimeout(subtitleTimer);
+    subtitleTimer = setTimeout(() => {
+      if (el.textContent === text) el.textContent = '';
+    }, ms);
+  }
+
+  function ensureContext() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      masterGain = ctx.createGain();
+      masterGain.gain.value = muted ? 0 : volume;
+      masterGain.connect(ctx.destination);
+      createNoiseBuffer();
+      createReverb();
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    if (!ambientStarted && ctx) {
+      startAmbience();
+    }
+    updateAudioUI();
+    return ctx;
+  }
+
+  function createNoiseBuffer() {
+    const sr = ctx.sampleRate;
+    const len = sr * 3;
+    noiseBuffer = ctx.createBuffer(1, len, sr);
+    const data = noiseBuffer.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + 0.045 * white) / 1.045;
+      lastOut = data[i];
+      data[i] *= 2.5;
+    }
+  }
+
+  /* Lush 2.8s Stereo Manor Reverb Impulse */
+  function createReverb() {
+    const sr = ctx.sampleRate;
+    const len = Math.floor(sr * 2.8);
+    const imp = ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = imp.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const env = Math.pow(1 - i / len, 2.35);
+        const w = (Math.random() * 2 - 1) * env;
+        lp = lp * 0.62 + w * 0.38; // Warm dark stone-hall damping
+        d[i] = lp;
+      }
+    }
+    reverbNode = ctx.createConvolver();
+    reverbNode.buffer = imp;
+    reverbGain = ctx.createGain();
+    reverbGain.gain.value = 0.42;
+    reverbNode.connect(reverbGain);
+    reverbGain.connect(masterGain);
+  }
+
+  function connectWet(node, wetLevel = 0.45) {
+    node.connect(masterGain);
+    if (reverbNode) {
+      const send = ctx.createGain();
+      send.gain.value = wetLevel;
+      node.connect(send);
+      send.connect(reverbNode);
+    }
+  }
+
+  function startAmbience() {
+    ambientStarted = true;
+    // Layered stereo-warm rain
+    const rainSrc = ctx.createBufferSource();
+    rainSrc.buffer = noiseBuffer;
+    rainSrc.loop = true;
+    const rainFilter = ctx.createBiquadFilter();
+    rainFilter.type = 'bandpass';
+    rainFilter.frequency.value = 1120;
+    rainFilter.Q.value = 0.5;
+    rainGain = ctx.createGain();
+    rainGain.gain.value = 0.15;
+    rainSrc.connect(rainFilter);
+    rainFilter.connect(rainGain);
+    connectWet(rainGain, 0.28);
+    rainSrc.start();
+
+    // Distant moor wind
+    const windSrc = ctx.createBufferSource();
+    windSrc.buffer = noiseBuffer;
+    windSrc.loop = true;
+    const windFilter = ctx.createBiquadFilter();
+    windFilter.type = 'bandpass';
+    windFilter.frequency.value = 310;
+    windFilter.Q.value = 3.6;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.09;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 140;
+    lfo.connect(lfoGain);
+    lfoGain.connect(windFilter.frequency);
+    windGain = ctx.createGain();
+    windGain.gain.value = 0.085;
+    windSrc.connect(windFilter);
+    windFilter.connect(windGain);
+    connectWet(windGain, 0.35);
+    windSrc.start();
+    lfo.start();
+
+    // Faint unearthly humming from nowhere
+    const humOsc1 = ctx.createOscillator();
+    const humOsc2 = ctx.createOscillator();
+    humOsc1.type = 'sine';
+    humOsc2.type = 'triangle';
+    humOsc1.frequency.value = 196.0;
+    humOsc2.frequency.value = 293.66;
+    const humFilter = ctx.createBiquadFilter();
+    humFilter.type = 'lowpass';
+    humFilter.frequency.value = 390;
+    humGain = ctx.createGain();
+    humGain.gain.value = 0.0;
+    humOsc1.connect(humFilter);
+    humOsc2.connect(humFilter);
+    humFilter.connect(humGain);
+    connectWet(humGain, 0.6);
+    humOsc1.start();
+    humOsc2.start();
+
+    scheduleRainDroplets();
+    startNostalgicScore();
+    scheduleAtmosphereEvents();
+  }
+
+  /* Delicate glass-roof rain droplets */
+  function scheduleRainDroplets() {
+    const tick = () => {
+      if (ctx && ctx.state === 'running' && !muted) {
+        const room = typeof GameState !== 'undefined' ? GameState.currentRoom : 'conservatory';
+        const prob = room === 'cellar' ? 0.15 : (room === 'conservatory' || room === 'attic' ? 0.72 : 0.42);
+        if (Math.random() < prob) {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          const base = 1100 + Math.random() * 1400;
+          osc.frequency.setValueAtTime(base, now);
+          osc.frequency.exponentialRampToValueAtTime(base * 0.68, now + 0.055);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.012 + Math.random() * 0.014, now + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+          osc.connect(g);
+          connectWet(g, 0.45);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      }
+      setTimeout(tick, 140 + Math.random() * 240);
+    };
+    setTimeout(tick, 350);
+  }
+
+  /* Hypnotic, bittersweet nostalgic manor score (felt piano + warm pad) */
+  function startNostalgicScore() {
+    const chords = [
+      { pad: [146.83, 220.00], arp: [293.66, 440.00, 523.25, 659.25] }, // Dm9
+      { pad: [174.61, 261.63], arp: [349.23, 523.25, 659.25, 587.33] }, // Fmaj7
+      { pad: [116.54, 174.61], arp: [233.08, 349.23, 440.00, 523.25] }, // Bbmaj7
+      { pad: [110.00, 164.81], arp: [220.00, 329.63, 392.00, 493.88] }  // Am9
+    ];
+
+    setInterval(() => {
+      if (!ctx || ctx.state !== 'running' || muted) return;
+      const bar = Math.floor(scoreStep / 4) % chords.length;
+      const stepInBar = scoreStep % 4;
+      const chord = chords[bar];
+
+      // Sustain warm cello/pad bloom on beat 0 of every bar
+      if (stepInBar === 0) {
+        chord.pad.forEach((pf) => {
+          const now = ctx.currentTime;
+          const pOsc = ctx.createOscillator();
+          pOsc.type = 'triangle';
+          pOsc.frequency.value = pf;
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 460;
+          const pg = ctx.createGain();
+          pg.gain.setValueAtTime(0.0001, now);
+          pg.gain.linearRampToValueAtTime(0.026, now + 1.8);
+          pg.gain.exponentialRampToValueAtTime(0.0001, now + 6.4);
+          pOsc.connect(lp);
+          lp.connect(pg);
+          connectWet(pg, 0.72);
+          pOsc.start(now);
+          pOsc.stop(now + 6.5);
+        });
+      }
+
+      // Felt-piano nostalgic melody note with subtle tape wow-detune
+      const freq = chord.arp[stepInBar];
+      const now = ctx.currentTime;
+      const wow = 1 + (Math.random() - 0.5) * 0.003;
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      osc1.type = 'triangle';
+      osc2.type = 'sine';
+      osc1.frequency.value = freq * wow;
+      osc2.frequency.value = freq * 2.0 * wow;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1450, now);
+      lp.frequency.exponentialRampToValueAtTime(480, now + 2.6);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.048, now + 0.032);
+      g.gain.exponentialRampToValueAtTime(0.0004, now + 3.4);
+
+      const g2 = ctx.createGain();
+      g2.gain.value = 0.22;
+
+      osc1.connect(lp);
+      osc2.connect(g2);
+      g2.connect(lp);
+      lp.connect(g);
+      connectWet(g, 0.68);
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 3.5);
+      osc2.stop(now + 3.5);
+
+      scoreStep++;
+    }, 1550);
+  }
+
+  function scheduleAtmosphereEvents() {
+    setInterval(() => {
+      if (!ctx || ctx.state !== 'running' || muted) return;
+      const r = Math.random();
+      if (r < 0.24) {
+        triggerLightningAndThunder(true);
+      } else if (r < 0.44) {
+        playCreak();
+      } else if (r < 0.58) {
+        swellHum();
+      }
+    }, 11500);
+  }
+
+  function swellHum() {
+    if (!ctx || !humGain) return;
+    const now = ctx.currentTime;
+    humGain.gain.cancelScheduledValues(now);
+    humGain.gain.setValueAtTime(0.0001, now);
+    humGain.gain.linearRampToValueAtTime(0.022, now + 2.4);
+    humGain.gain.exponentialRampToValueAtTime(0.0001, now + 6.2);
+    emitSubtitle('[A faint, wordless hum drifts through the walls]', 3400);
+  }
+
+  function triggerLightningAndThunder(withFlash = true) {
+    if (withFlash) {
+      const layer = document.getElementById('lightning-layer');
+      if (layer) {
+        layer.classList.add('flash');
+        setTimeout(() => layer.classList.remove('flash'), 90);
+        setTimeout(() => {
+          layer.classList.add('flash');
+          setTimeout(() => layer.classList.remove('flash'), 120);
+        }, 190);
+      }
+    }
+    if (!ctx || !noiseBuffer) return;
+    const delay = withFlash ? 0.38 : 0;
+    const now = ctx.currentTime + delay;
+
+    // Initial sharp crackle
+    const crack = ctx.createBufferSource();
+    crack.buffer = noiseBuffer;
+    const cf = ctx.createBiquadFilter();
+    cf.type = 'bandpass';
+    cf.frequency.value = 720;
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(0.001, now);
+    cg.gain.linearRampToValueAtTime(0.24, now + 0.04);
+    cg.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+    crack.connect(cf);
+    cf.connect(cg);
+    connectWet(cg, 0.75);
+    crack.start(now);
+    crack.stop(now + 0.7);
+
+    // Deep sub-bass rolling thunderstorm
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(220, now);
+    filter.frequency.exponentialRampToValueAtTime(48, now + 4.4);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.58, now + 0.32);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 4.8);
+    src.connect(filter);
+    filter.connect(gain);
+    connectWet(gain, 0.65);
+    src.start(now);
+    src.stop(now + 4.9);
+    emitSubtitle('[Thunder rolls deeply across the Yorkshire moor]', 3600);
+  }
+
+  function playCreak() {
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(95 + Math.random() * 45, now);
+    osc.frequency.exponentialRampToValueAtTime(62, now + 0.7);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 340;
+    filter.Q.value = 7;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.035, now + 0.14);
+    gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.75);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.78);
+    emitSubtitle('[Old timber settles and creaks]', 2500);
+  }
+
+  function playFootstepsAndDoor() {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    // Two soft footsteps
+    [0, 0.24].forEach((offset) => {
+      const src = c.createBufferSource();
+      src.buffer = noiseBuffer;
+      const f = c.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = 260;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.001, now + offset);
+      g.gain.linearRampToValueAtTime(0.14, now + offset + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+      src.connect(f);
+      f.connect(g);
+      g.connect(masterGain);
+      src.start(now + offset);
+      src.stop(now + offset + 0.16);
+    });
+    // Door latch click
+    const latch = c.createOscillator();
+    latch.type = 'triangle';
+    latch.frequency.setValueAtTime(240, now + 0.32);
+    latch.frequency.exponentialRampToValueAtTime(85, now + 0.42);
+    const lg = c.createGain();
+    lg.gain.setValueAtTime(0.08, now + 0.32);
+    lg.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+    latch.connect(lg);
+    lg.connect(masterGain);
+    latch.start(now + 0.32);
+    latch.stop(now + 0.45);
+    emitSubtitle('[Footsteps cross the floorboards; a brass latch clicks]', 2600);
+  }
+
+  function playPaperRustle() {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuffer;
+    const f = c.createBiquadFilter();
+    f.type = 'highpass';
+    f.frequency.value = 1800;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.11, now + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+    src.connect(f);
+    f.connect(g);
+    g.connect(masterGain);
+    src.start(now);
+    src.stop(now + 0.35);
+    emitSubtitle('[Dry parchment rustles]', 2000);
+  }
+
+  function playClick(pitch = 520) {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(pitch * 0.45, now + 0.06);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.09, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.08);
+  }
+
+  function playPianoNote(freq, label) {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    const partials = [1, 2, 3, 4.02];
+    const weights = [0.18, 0.07, 0.03, 0.015];
+    partials.forEach((mult, idx) => {
+      const osc = c.createOscillator();
+      osc.type = idx === 0 ? 'triangle' : 'sine';
+      osc.frequency.value = freq * mult;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(weights[idx], now + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + (idx === 0 ? 1.8 : 0.95));
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 1.9);
+    });
+    if (label) emitSubtitle(`[Piano key struck: ${label}]`, 1800);
+  }
+
+  function playMusicBoxNote(freq, delaySec = 0) {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime + delaySec;
+    const osc = c.createOscillator();
+    const over = c.createOscillator();
+    osc.type = 'sine';
+    over.type = 'sine';
+    osc.frequency.value = freq;
+    over.frequency.value = freq * 2.98;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.16, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + 1.25);
+    const og = c.createGain();
+    og.gain.setValueAtTime(0.05, now);
+    og.gain.exponentialRampToValueAtTime(0.0005, now + 0.35);
+    osc.connect(g);
+    over.connect(og);
+    g.connect(masterGain);
+    og.connect(masterGain);
+    osc.start(now);
+    over.start(now);
+    osc.stop(now + 1.3);
+    over.stop(now + 0.4);
+  }
+
+  function playCassetteHiss() {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    // Mechanical clack
+    playClick(280);
+    // Warm tape hiss + gramophone crackle
+    const src = c.createBufferSource();
+    src.buffer = noiseBuffer;
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 2200;
+    f.Q.value = 0.8;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.001, now + 0.08);
+    g.gain.linearRampToValueAtTime(0.06, now + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.015, now + 1.9);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + 2.4);
+    src.connect(f);
+    f.connect(g);
+    g.connect(masterGain);
+    src.start(now + 0.05);
+    src.stop(now + 2.5);
+    emitSubtitle('[Cassette clacks; warm magnetic tape hiss]', 2600);
+  }
+
+  function playClockChime() {
+    const c = ensureContext();
+    if (!c) return;
+    const notes = [261.63, 196.0, 220.0, 146.83];
+    notes.forEach((freq, i) => {
+      const now = c.currentTime + i * 0.48;
+      const osc = c.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.2, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 1.9);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 2.0);
+    });
+    emitSubtitle('[The grandfather clock chimes deep and resonant]', 3600);
+  }
+
+  function playUnlockChime() {
+    const c = ensureContext();
+    if (!c) return;
+    // Dopamine-rich ascending warm celesta chord bloom
+    [293.66, 440.0, 523.25, 659.25, 880.0].forEach((f, i) => playMusicBoxNote(f, i * 0.085));
+    emitSubtitle('[A hidden catch gives way with a luminous chime]', 2800);
+  }
+
+  function playDiscoveryChord() {
+    const c = ensureContext();
+    if (!c) return;
+    [349.23, 440.0, 523.25, 698.46].forEach((f, i) => {
+      const now = c.currentTime + i * 0.07;
+      const osc = c.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.11, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0004, now + 2.1);
+      osc.connect(g);
+      connectWet(g, 0.75);
+      osc.start(now);
+      osc.stop(now + 2.2);
+    });
+  }
+
+  function setRoomAmbience(roomId) {
+    if (!ctx || !rainGain || !windGain) return;
+    const now = ctx.currentTime;
+    const rainMap = {
+      conservatory: 0.24,
+      drawing: 0.14,
+      scullery: 0.12,
+      bedroom: 0.13,
+      cellar: 0.05,
+      attic: 0.26
+    };
+    const windMap = {
+      conservatory: 0.08,
+      drawing: 0.07,
+      scullery: 0.05,
+      bedroom: 0.08,
+      cellar: 0.03,
+      attic: 0.15
+    };
+    rainGain.gain.linearRampToValueAtTime(rainMap[roomId] ?? 0.14, now + 0.8);
+    windGain.gain.linearRampToValueAtTime(windMap[roomId] ?? 0.08, now + 0.8);
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    if (!ctx && !muted) ensureContext();
+    if (masterGain && ctx) {
+      masterGain.gain.setTargetAtTime(muted ? 0 : volume, ctx.currentTime, 0.05);
+    }
+    updateAudioUI();
+  }
+
+  function setVolume(v) {
+    volume = Math.max(0, Math.min(1, v));
+    if (masterGain && ctx && !muted) {
+      masterGain.gain.setTargetAtTime(volume, ctx.currentTime, 0.05);
+    }
+    updateAudioUI();
+  }
+
+  function updateAudioUI() {
+    const titleBtn = document.getElementById('btn-title-audio');
+    if (titleBtn) {
+      if (!ctx) {
+        titleBtn.textContent = 'Sound: Tap to Enable';
+      } else {
+        titleBtn.textContent = muted ? 'Sound: Muted' : `Sound: On (${Math.round(volume * 100)}%)`;
+      }
+    }
+  }
+
+  return {
+    ensureContext,
+    triggerLightningAndThunder,
+    playCreak,
+    playFootstepsAndDoor,
+    playPaperRustle,
+    playClick,
+    playPianoNote,
+    playMusicBoxNote,
+    playCassetteHiss,
+    playClockChime,
+    playUnlockChime,
+    playDiscoveryChord,
+    setRoomAmbience,
+    toggleMute,
+    setVolume,
+    emitSubtitle,
+    isMuted: () => muted,
+    getVolume: () => volume,
+    isStarted: () => !!ctx
+  };
+})();
+
+/* ==========================================================================
+   SECTION 2: STORY, LETTER FRAGMENTS, KEEPSAKES & CASSETTE TAPES
+   ========================================================================== */
+const STORY_DATA = {
+  introSlides: [
+    {
+      label: 'Yorkshire Moors \u2022 October 1998',
+      text: 'Twenty years ago, your mother Eleanor vanished in a storm. Tonight, Lady Margaret left you Ashworth Manor\u2014and the torn top half of Eleanor\u2019s final letter.'
+    },
+    {
+      label: 'The Torn Page',
+      text: '\u201cMy dearest Wren, if you are reading this, then I could not come back for you. What I hid in this house, I hid to keep you safe\u2026\u201d'
+    },
+    {
+      label: 'Six Locked Rooms',
+      text: 'Six rooms hide the missing fragments\u2014and a secret buried for twenty years. Step inside the cracked Conservatory, and listen to the rain.'
+    }
+  ],
+
+  letterHeader:
+    'October 1978 \u2014 My dearest Wren, if you are reading this, then I could not come back for you. What I hid in this house, I hid to keep you safe. Forgive the silence they forced upon us, and follow what remains of my words:',
+
+  fragments: [
+    {
+      id: 1,
+      room: 'conservatory',
+      title: 'Fragment I \u2014 Beneath the Glass',
+      keyword: 'FOXGLOVE',
+      jigsawPieces: [
+        'I still hear you laughing under',
+        'the glass roof whenever the rain',
+        'came down. You pressed a purple',
+        'FOXGLOVE beside my wrist.'
+      ],
+      fullText:
+        'I still hear you laughing under the glass roof whenever the Yorkshire rain came down, Wren. When you were three, you pressed a wild purple FOXGLOVE into my palm and told me poison could be pretty if we kept it in a jar. I did not know then how true that was of this house, or how dearly we would pay for beauty built on theft.'
+    },
+    {
+      id: 2,
+      room: 'drawing',
+      title: 'Fragment II \u2014 The Four Names',
+      keyword: 'EDMUND, CECILIA, ALISTAIR, GWENDOLYN',
+      jigsawPieces: [
+        'That night I found Grandfather\u2019s',
+        'desk unlocked. Edmund, Cecilia,',
+        'Alistair, and Gwendolyn stood',
+        'together\u2014all four wanted me quiet.'
+      ],
+      fullText:
+        'That September night I found Grandfather\u2019s desk unlocked and saw the altered dates in the ledger. When I confronted them beneath the drawing room chandelier, Edmund, Cecilia, Alistair, and Gwendolyn did not even raise their voices. They simply closed the doors. All four wanted me quiet, because every acre of Ashworth wealth belonged to someone else.'
+    },
+    {
+      id: 3,
+      room: 'scullery',
+      title: 'Fragment III \u2014 The Unsigned Threat',
+      keyword: 'CROW',
+      jigsawPieces: [
+        'Next morning a note lay pinned',
+        'in the scullery, sealed with a',
+        'black CROW in wax. It promised',
+        'you would vanish if I spoke.'
+      ],
+      fullText:
+        'The next morning an unsigned letter lay pinned inside the scullery pantry, sealed with a black CROW pressed deep into cold wax. It named the lane where you walked to nursery. It swore that if I took the papers to Harrogate, you would be sent away where I could never find you. A mother cannot bargain against a threat like that.'
+    },
+    {
+      id: 4,
+      room: 'bedroom',
+      title: 'Fragment IV \u2014 Margaret\u2019s Silence',
+      keyword: 'MOON',
+      jigsawPieces: [
+        'Only Margaret believed me. She',
+        'barred the doors and whispered,',
+        '\u201cWait beneath the crescent MOON',
+        'above the eaves until it is safe.\u201d'
+      ],
+      fullText:
+        'Only Lady Margaret believed me. While the others searched the lane in the storm, she took my coat, pressed her locket into my hand, and whispered, \u201cWait beneath the crescent MOON above the eaves until I can give Wren the house.\u201d She let the world call me a runaway mother so that no one would look behind the walls.'
+    },
+    {
+      id: 5,
+      room: 'cellar',
+      title: 'Fragment V \u2014 The Real Will',
+      keyword: 'HARTLEYS & WAX SEAL',
+      jigsawPieces: [
+        'The 1974 will is a forgery.',
+        'The real will, bearing the true',
+        'red wax seal, leaves Ashworth',
+        'Manor to the Hartley family.'
+      ],
+      fullText:
+        'Behind the cellar brickwork I hid proof of the 1974 forgery alongside the old brass seal. The genuine will leaves Ashworth Manor and every moorland meadow to Mrs. Hartley\u2019s family\u2014the housekeeper who nursed Grandfather through his final winter while his own children waited impatiently in London for the estate.'
+    },
+    {
+      id: 6,
+      room: 'attic',
+      title: 'Fragment VI \u2014 Where I Wait',
+      keyword: 'BEHIND THE EAVES',
+      jigsawPieces: [
+        'If I could not return to you,',
+        'look behind the attic eaves by',
+        'the pigeon loft. Forgive me for',
+        'living like a ghost beside you.'
+      ],
+      fullText:
+        'If twenty years have passed and Margaret\u2019s last strength has failed, then the door to my hiding place behind the attic eaves stands before you now. I never abandoned you, my sweet girl. Every night I listened to the rain on this roof and prayed you were warm. Open the eaves door, Wren\u2014and choose what becomes of us.'
+    }
+  ],
+
+  finalPage: {
+    title: 'The Torn Final Page \u2014 Margaret & Eleanor\u2019s Plan',
+    text:
+      'P.S. \u2014 Margaret and I wrote these last lines together after the storm cleared. Do not bear this house\u2019s guilt alone, Wren. Deliver the true will to the Hartleys, as justice demands\u2014yet offer Edmund, Cecilia, Alistair, and Gwendolyn a quiet chance to sign a full confession in exchange for mercy from prosecution. Justice need not require another lifetime in the dark. Come and bring me into the morning.'
+  },
+
+  keepsakes: [
+    {
+      id: 'ribbon',
+      room: 'conservatory',
+      name: 'Faded Hair Ribbon',
+      icon: '\uD83C\uDF80',
+      desc: 'A damp silk ribbon in dusty rose. A child\u2019s initials, W.A., are stitched inside the hem.'
+    },
+    {
+      id: 'watch',
+      room: 'drawing',
+      name: 'Cracked Pocket Watch',
+      icon: '\u231A',
+      desc: 'Eleanor\u2019s silver pocket watch. The crystal is fractured, its hands frozen forever at 11:40.'
+    },
+    {
+      id: 'drawing',
+      room: 'scullery',
+      name: 'Child\u2019s Drawing of a House',
+      icon: '\uD83D\uDDBC\uFE0F',
+      desc: 'Crayon on brown wrapping paper: a tall green house under blue rain, and two stick figures holding hands.'
+    },
+    {
+      id: 'lavender',
+      room: 'bedroom',
+      name: 'Lavender Sachet',
+      icon: '\uD83C\uDF3F',
+      desc: 'Hand-sewn linen still faintly fragrant with dried Yorkshire lavender. Lady Margaret kept it beside her pillow.'
+    },
+    {
+      id: 'brooch',
+      room: 'cellar',
+      name: 'Hartley Family Brooch',
+      icon: '\uD83D\uDC8E',
+      desc: 'A tarnished silver wren brooch engraved on the clasp: \u201cTo Sarah Hartley, for thirty years of devotion.\u201d'
+    }
+  ],
+
+  // 2 progressive hints + 1 lore track per room
+  tapes: {
+    conservatory: {
+      title: 'Tape I \u2014 The Glasshouse',
+      lore: 'Margaret\u2019s voice, steady and warm: \u201cYour mother loved this damp old glasshouse best, Wren. She taught you the names of wild moorland blooms before you could tie your boots. Look carefully along the sill\u2014small things of hers still linger here.\u201d',
+      hint1: '\u201cOpen the old herbarium on the bench. Each pressed flower remembers the month it blooms\u2014and remember, you can only carry one heavy clay pot at a time.\u201d',
+      hint2: '\u201cPlace the four pots from left to right in calendar order: Bluebell for May, Foxglove for June, Heather for August, and Michaelmas Daisy for September.\u201d'
+    },
+    drawing: {
+      title: 'Tape II \u2014 Voices in the Parlor',
+      lore: '\u201cThe four of them always arranged themselves by age when the painter came\u2014Edmund, Cecilia, Alistair, and Gwendolyn. They thought money could gild over anything. Even their sister\u2019s face.\u201d',
+      hint1: '\u201cFour scraps of the torn canvas are tucked around the room: by the piano stool, behind the curtain, under the rug corner, and in the cold hearth. Bring them one by one to the gilded frame.\u201d',
+      hint2: '\u201cOnce the names appear beneath the portrait from left to right, their initials form a four-note chord on the grand piano: E, C, A, then G.\u201d'
+    },
+    scullery: {
+      title: 'Tape III \u2014 Cold Stone & Ledgers',
+      lore: '\u201cSarah Hartley ran this kitchen with quiet dignity. When she died, I made sure her family\u2019s honest wage slips stayed on that brass hook\u2014so someone might someday verify the date of the betrayal.\u201d',
+      hint1: '\u201cCheck both the threatening letter pinned inside the pantry door and the wage slips hanging on the wall. Together they point to a four-digit day and month.\u201d',
+      hint2: '\u201cThe postmark reads 14 September\u201414th day, 09th month. Turn the ledger\u2019s brass dials to 1-4-0-9.\u201d'
+    },
+    bedroom: {
+      title: 'Tape IV \u2014 My Own Room',
+      lore: '\u201cI grew too frail to climb the attic steps in my final months, Wren. Forgive an old woman\u2019s secrets. My portrait watches over something meant only for you\u2014if you gather all five small keepsakes scattered through this house.\u201d',
+      hint1: '\u201cWind the silver music box and listen to the height of its four notes, from lowest (1) to highest (4). You can replay the chime as often as you like.\u201d',
+      hint2: '\u201cThe melody rises and falls as 3 \u2013 1 \u2013 4 \u2013 2. Set the locket dials to 3142. And later, once you hold all five keepsakes, look behind my portrait.\u201d'
+    },
+    cellar: {
+      title: 'Tape V \u2014 Below the Stones',
+      lore: '\u201cKeep the oil lamp trimmed down here, child. Should the wick ever run dry, do not panic\u2014step back up to my bedroom and take a fresh tin by the hearth. Remember to look among the racks for what belonged to the Hartleys.\u201d',
+      hint1: '\u201cCheck your notebook for the time frozen on Eleanor\u2019s cracked pocket watch from the Drawing Room, and set the grandfather clock hands to match it.\u201d',
+      hint2: '\u201cSet the clock to 11:40. When the mirror swings free, slide its angle until the reflected lamp beam strikes the pale outline on the brick wall\u2014around 122 degrees\u2014then tap the revealed niche.\u201d'
+    },
+    attic: {
+      title: 'Tape VI \u2014 Beneath the Eaves',
+      lore: '\u201cAlmost there, Wren. Before you pass through the eaves door to make your final choice, ask yourself whether you have searched every room for the five keepsakes\u2014and checked behind my bedroom portrait.\u201d',
+      hint1: '\u201cRead back through the restored fragments of Eleanor\u2019s letter. Three distinct symbols were woven into her story across the rooms.\u201d',
+      hint2: '\u201cSet the trunk\u2019s three dials in the order the symbols appeared in her letter: FOXGLOVE (Fragment I), CROW (Fragment III), and MOON (Fragment IV).\u201d'
+    }
+  }
+};
+</script>
+<script>
+/* ==========================================================================
+   SECTION 3: DATA-DRIVEN ROOMS, INLINE SVG ARTWORK & ENDING ILLUSTRATIONS
+   ========================================================================== */
+const ROOM_ORDER = ['conservatory', 'drawing', 'scullery', 'bedroom', 'cellar', 'attic'];
+
+const SCENES = {
+  conservatory: {
+    id: 'conservatory',
+    shortName: 'Conservatory',
+    name: 'I. The Conservatory',
+    subtitle: 'Cracked iron glasshouse \u2022 Rain drumming overhead',
+    dark: false,
+    renderSVG(state) {
+      const pots = state.puzzles.conservatory.slots;
+      const benchPots = ['bluebell', 'foxglove', 'heather', 'daisy'];
+      const potColors = {
+        bluebell: { petal: '#6b85b3', label: 'Bluebell' },
+        foxglove: { petal: '#9e5d8c', label: 'Foxglove' },
+        heather: { petal: '#8e6b8a', label: 'Heather' },
+        daisy: { petal: '#b8a9c9', label: 'Daisy' }
+      };
+      const ribbonHere = !state.keepsakes.includes('ribbon');
+      const oilHere = !state.oilCansUsed.includes('conservatory_oil');
+      const solved = state.puzzles.conservatory.solved;
+
+      const drawPot = (x, y, id, small = false) => {
+        if (!id) return '';
+        const c = potColors[id];
+        const s = small ? 0.85 : 1;
+        return `
+          <g transform="translate(${x},${y}) scale(${s})">
+            <polygon points="-16,0 16,0 12,26 -12,26" fill="#7c4b32" stroke="#2c1910" stroke-width="1.5"/>
+            <rect x="-18" y="-5" width="36" height="7" rx="2" fill="#8e563a" stroke="#2c1910" stroke-width="1.4"/>
+            <path d="M0,-5 C-5,-18 -9,-26 -3,-32 M0,-5 C4,-20 8,-28 3,-34 M0,-5 C-1,-16 1,-24 0,-29" stroke="#3c5e44" stroke-width="2" fill="none"/>
+            <circle cx="-4" cy="-30" r="4.5" fill="${c.petal}" opacity="0.9"/>
+            <circle cx="4" cy="-32" r="4.5" fill="${c.petal}" opacity="0.9"/>
+            <circle cx="0" cy="-24" r="4" fill="${c.petal}" opacity="0.85"/>
+          </g>
+        `;
+      };
+
+      // Check which pots remain on bench (not carried and not placed in planter)
+      const carriedPot = state.heldItem && state.heldItem.type === 'pot' ? state.heldItem.id : null;
+
+      return `
+      <svg class="scene-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="skyGlass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1a2623"/>
+            <stop offset="60%" stop-color="#22332d"/>
+            <stop offset="100%" stop-color="#101915"/>
+          </linearGradient>
+          <linearGradient id="amberGlow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f2c57c" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#d49b4b" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Misty Moorland Sky Outside -->
+        <rect width="1000" height="560" fill="url(#skyGlass)"/>
+        <path d="M0,330 Q220,285 480,320 T1000,300 L1000,560 L0,560 Z" fill="#0d1512"/>
+        <!-- Rain streaks on glass -->
+        <g stroke="#9ab4ad" stroke-opacity="0.22" stroke-width="1.2">
+          <line x1="120" y1="40" x2="100" y2="190"/><line x1="270" y1="20" x2="250" y2="210"/>
+          <line x1="430" y1="50" x2="410" y2="230"/><line x1="650" y1="30" x2="625" y2="200"/>
+          <line x1="840" y1="45" x2="818" y2="220"/>
+        </g>
+
+        <!-- Iron & Glass Conservatory Arches -->
+        <g stroke="#29352f" stroke-width="6" fill="none">
+          <path d="M80,430 L80,145 Q80,55 190,55 L810,55 Q920,55 920,145 L920,430"/>
+          <line x1="250" y1="55" x2="250" y2="430"/>
+          <line x1="500" y1="55" x2="500" y2="430"/>
+          <line x1="750" y1="55" x2="750" y2="430"/>
+          <line x1="80" y1="160" x2="920" y2="160"/>
+          <line x1="80" y1="270" x2="920" y2="270"/>
+        </g>
+        <!-- Cracked Glass Pane -->
+        <g stroke="#b8cbc4" stroke-opacity="0.4" stroke-width="1.3" fill="none">
+          <path d="M565,92 L605,134 L588,160 M605,134 L636,144"/>
+          <path d="M180,175 L212,215 L195,245"/>
+        </g>
+
+        <!-- Dead creeping ivy & silhouettes -->
+        <path d="M90,70 Q155,140 125,220 Q165,280 120,340" stroke="#1b2620" stroke-width="7" fill="none"/>
+        <path d="M910,80 Q855,160 885,250 Q840,320 880,380" stroke="#1b2620" stroke-width="6" fill="none"/>
+
+        <!-- Stone Flagstone Floor -->
+        <rect x="0" y="425" width="1000" height="135" fill="#171f1c"/>
+        <g stroke="#0c110f" stroke-width="2">
+          <line x1="0" y1="460" x2="1000" y2="460"/><line x1="0" y1="505" x2="1000" y2="505"/>
+          <line x1="180" y1="425" x2="140" y2="560"/><line x1="480" y1="425" x2="470" y2="560"/>
+          <line x1="790" y1="425" x2="835" y2="560"/>
+        </g>
+
+        <!-- Warm Lantern Hanging -->
+        <circle cx="500" cy="145" r="95" fill="url(#amberGlow)"/>
+        <line x1="500" y1="55" x2="500" y2="112" stroke="#1a1f1c" stroke-width="3"/>
+        <rect x="488" y="112" width="24" height="32" rx="3" fill="#2c241b" stroke="#d49b4b" stroke-width="1.5"/>
+        <circle cx="500" cy="128" r="7" fill="#f2c57c" opacity="0.85"/>
+
+        <!-- Left Potting Bench (Holds Herbarium + 4 Pots) -->
+        <rect x="85" y="340" width="380" height="18" rx="2" fill="#3b2f24" stroke="#1a130e" stroke-width="2"/>
+        <rect x="105" y="358" width="18" height="82" fill="#2b2118"/>
+        <rect x="425" y="358" width="18" height="82" fill="#2b2118"/>
+
+        <!-- Old Herbarium Book -->
+        <g class="hotspot" data-hotspot="herbarium">
+          <rect class="hotspot-glow" x="105" y="302" width="84" height="42" rx="4"/>
+          <polygon points="112,338 148,334 182,338 176,312 148,308 118,312" fill="#c9b58e" stroke="#423321" stroke-width="1.6"/>
+          <line x1="148" y1="308" x2="148" y2="336" stroke="#5c4730" stroke-width="1.5"/>
+          <text x="148" y="354" text-anchor="middle" fill="#bcc4bc" font-size="11">Herbarium</text>
+        </g>
+
+        <!-- 4 Potted Flowers on Bench (Clickable one at a time) -->
+        ${benchPots.map((pid, idx) => {
+          const placed = pots.includes(pid) || carriedPot === pid;
+          const bx = 225 + idx * 62;
+          if (placed) {
+            return `<circle cx="${bx}" cy="336" r="10" fill="none" stroke="#58615b" stroke-dasharray="3 3" opacity="0.5"/>`;
+          }
+          return `
+            <g class="hotspot" data-hotspot="pot_${pid}">
+              <rect class="hotspot-glow" x="${bx - 24}" y="294" width="48" height="50" rx="5"/>
+              ${drawPot(bx, 314, pid, true)}
+              <text x="${bx}" y="354" text-anchor="middle" fill="#d49b4b" font-size="10">${potColors[pid].label}</text>
+            </g>
+          `;
+        }).join('')}
+
+        <!-- Right Planter Trough & Brass Drawer -->
+        <g class="hotspot" data-hotspot="planter">
+          <rect x="530" y="325" width="375" height="115" rx="3" fill="#2d261f" stroke="#14100c" stroke-width="2"/>
+          <rect class="hotspot-glow" x="526" y="280" width="383" height="105" rx="5"/>
+          ${[0,1,2,3].map(i => {
+            const sx = 582 + i * 90;
+            const months = ['MAY','JUNE','AUG','SEPT'];
+            return `
+              <rect x="${sx - 28}" y="329" width="56" height="10" fill="#1b1611"/>
+              <text x="${sx}" y="354" text-anchor="middle" fill="#d49b4b" font-size="10" letter-spacing="1">${months[i]}</text>
+              ${pots[i] ? drawPot(sx, 302, pots[i], true) : ''}
+            `;
+          }).join('')}
+        </g>
+
+        <!-- Brass Drawer beneath Planter -->
+        <g class="hotspot" data-hotspot="brass_drawer">
+          <rect class="hotspot-glow" x="635" y="375" width="165" height="44" rx="4"/>
+          <rect x="642" y="380" width="150" height="34" rx="2" fill="${solved ? '#201812' : '#4a3a26'}" stroke="#d49b4b" stroke-width="1.5"/>
+          ${solved
+            ? `<rect x="650" y="388" width="134" height="22" fill="#8f7248" opacity="0.5"/><text x="717" y="403" text-anchor="middle" fill="#f2c57c" font-size="11">Drawer Open</text>`
+            : `<circle cx="717" cy="397" r="5" fill="#d49b4b"/><text x="717" y="427" text-anchor="middle" fill="#bcc4bc" font-size="10">Brass Drawer</text>`
+          }
+        </g>
+
+        <!-- Keepsake #1: Faded Hair Ribbon -->
+        ${ribbonHere ? `
+          <g class="hotspot" data-hotspot="keepsake_ribbon">
+            <rect class="hotspot-glow" x="456" y="248" width="56" height="40" rx="6"/>
+            <path d="M472,268 Q484,256 496,268 Q484,274 472,268 M484,268 L475,284 M484,268 L494,284" stroke="#b97a82" stroke-width="3" fill="none"/>
+            <text x="484" y="298" text-anchor="middle" fill="#bcc4bc" font-size="10">Ribbon</text>
+          </g>
+        ` : ''}
+
+        <!-- Oil Can on Stone Ledge -->
+        ${oilHere ? `
+          <g class="hotspot" data-hotspot="oil_conservatory">
+            <rect class="hotspot-glow" x="892" y="366" width="56" height="62" rx="6"/>
+            <rect x="904" y="384" width="30" height="36" rx="3" fill="#4f5951" stroke="#181c19" stroke-width="1.5"/>
+            <path d="M919,384 L924,373 L934,373" stroke="#8d968e" stroke-width="2.5" fill="none"/>
+            <text x="920" y="435" text-anchor="middle" fill="#d49b4b" font-size="10">Oil Can</text>
+          </g>
+        ` : ''}
+
+        <!-- Door to Drawing Room -->
+        <g class="hotspot" data-hotspot="door_drawing">
+          <rect class="hotspot-glow" x="925" y="185" width="60" height="175" rx="4"/>
+          <rect x="932" y="192" width="48" height="160" fill="#231c16" stroke="#58615b" stroke-width="1.8"/>
+          <circle cx="942" cy="275" r="4" fill="#d49b4b"/>
+          <text x="955" y="178" text-anchor="middle" fill="#f2c57c" font-size="10">Drawing Rm</text>
+        </g>
+      </svg>`;
+    }
+  },
+
+  drawing: {
+    id: 'drawing',
+    shortName: 'Drawing Rm',
+    name: 'II. The Drawing Room',
+    subtitle: 'Grand piano, dust sheets & a torn family portrait',
+    dark: false,
+    renderSVG(state) {
+      const scraps = state.puzzles.drawing.scrapsPlaced;
+      const portraitDone = scraps.length === 4;
+      const pianoDone = state.puzzles.drawing.pianoSolved;
+      const watchHere = !state.keepsakes.includes('watch');
+      const hasScrap = (id) => scraps.includes(id) || (state.heldItem && state.heldItem.id === id);
+
+      return `
+      <svg class="scene-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#19231f"/>
+            <stop offset="100%" stop-color="#101714"/>
+          </linearGradient>
+          <radialGradient id="sconceGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f2c57c" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#d49b4b" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Paneled Room Wall & Wainscoting -->
+        <rect width="1000" height="560" fill="url(#wallGrad)"/>
+        <rect x="0" y="365" width="1000" height="195" fill="#1e1915"/>
+        <rect x="0" y="355" width="1000" height="12" fill="#2d241c"/>
+        <!-- Wallpaper vertical stripes -->
+        <g stroke="#222f2a" stroke-width="2" opacity="0.5">
+          <line x1="120" y1="0" x2="120" y2="355"/><line x1="240" y1="0" x2="240" y2="355"/>
+          <line x1="760" y1="0" x2="760" y2="355"/><line x1="880" y1="0" x2="880" y2="355"/>
+        </g>
+
+        <!-- Tall Rain-Streaked Window & Velvet Curtains (Left) -->
+        <rect x="55" y="55" width="145" height="275" fill="#0d1715" stroke="#2c241d" stroke-width="5"/>
+        <line x1="127" y1="55" x2="127" y2="330" stroke="#2c241d" stroke-width="3"/>
+        <line x1="55" y1="190" x2="200" y2="190" stroke="#2c241d" stroke-width="3"/>
+        <path d="M40,45 L95,45 L82,340 L35,340 Z" fill="#291b1e"/>
+        <path d="M170,45 L220,45 L225,340 L175,340 Z" fill="#291b1e"/>
+        ${!hasScrap('scrap_curtain') ? `
+          <g class="hotspot" data-hotspot="scrap_curtain">
+            <rect class="hotspot-glow" x="165" y="275" width="46" height="44" rx="5"/>
+            <polygon points="175,286 202,282 198,310 172,306" fill="#d9c6a3" stroke="#523f2a"/>
+            <text x="188" y="330" text-anchor="middle" fill="#d49b4b" font-size="10">Canvas Scrap</text>
+          </g>
+        ` : ''}
+
+        <!-- Ornate Fireplace (Center-Right) -->
+        <rect x="520" y="195" width="210" height="165" fill="#2b2520" stroke="#15110e" stroke-width="3"/>
+        <rect x="505" y="182" width="240" height="18" fill="#3a3027"/>
+        <path d="M565,360 L565,248 Q625,212 685,248 L685,360 Z" fill="#0e0c0b"/>
+        <!-- Cold Ashes -->
+        <ellipse cx="625" cy="350" rx="48" ry="10" fill="#3a3d3b"/>
+        ${!hasScrap('scrap_fireplace') ? `
+          <g class="hotspot" data-hotspot="scrap_fireplace">
+            <rect class="hotspot-glow" x="598" y="315" width="52" height="40" rx="5"/>
+            <polygon points="606,328 638,324 642,346 610,348" fill="#cbb994" stroke="#473725"/>
+            <text x="624" y="312" text-anchor="middle" fill="#d49b4b" font-size="10">Hearth Scrap</text>
+          </g>
+        ` : ''}
+
+        <!-- Keepsake #2: Cracked Pocket Watch on Mantle -->
+        ${watchHere ? `
+          <g class="hotspot" data-hotspot="keepsake_watch">
+            <rect class="hotspot-glow" x="678" y="146" width="48" height="42" rx="6"/>
+            <circle cx="702" cy="168" r="11" fill="#b8aa8b" stroke="#d49b4b" stroke-width="2"/>
+            <line x1="702" y1="168" x2="700" y2="161" stroke="#221b14" stroke-width="1.5"/>
+            <line x1="702" y1="168" x2="708" y2="173" stroke="#221b14" stroke-width="1.5"/>
+            <text x="702" y="142" text-anchor="middle" fill="#bcc4bc" font-size="10">Pocket Watch</text>
+          </g>
+        ` : ''}
+
+        <!-- Torn Family Portrait Frame (Center) -->
+        <circle cx="385" cy="145" r="145" fill="url(#sconceGlow)"/>
+        <g class="hotspot" data-hotspot="portrait_frame">
+          <rect class="hotspot-glow" x="275" y="65" width="220" height="165" rx="5"/>
+          <rect x="282" y="72" width="206" height="145" fill="#171412" stroke="#b68944" stroke-width="6"/>
+          ${portraitDone ? `
+            <!-- Restored 4 siblings + scratched out Eleanor -->
+            <rect x="292" y="82" width="186" height="125" fill="#232c26"/>
+            <g fill="#5b665d" stroke="#131815" stroke-width="1.2">
+              <circle cx="322" cy="122" r="12"/><rect x="308" y="136" width="28" height="45" rx="6"/>
+              <circle cx="362" cy="126" r="11"/><rect x="348" y="139" width="28" height="42" rx="6"/>
+              <circle cx="402" cy="121" r="12"/><rect x="388" y="135" width="28" height="46" rx="6"/>
+              <circle cx="442" cy="127" r="11"/><rect x="428" y="140" width="28" height="41" rx="6"/>
+            </g>
+            <!-- Scratched out 5th figure (Eleanor) -->
+            <circle cx="468" cy="128" r="9" fill="#3a332d"/>
+            <path d="M458,118 L478,138 M478,118 L458,138 M460,128 L476,128" stroke="#8a2c2c" stroke-width="2"/>
+            <text x="322" y="198" text-anchor="middle" fill="#e5d7ba" font-size="8.5">EDMUND</text>
+            <text x="362" y="198" text-anchor="middle" fill="#e5d7ba" font-size="8.5">CECILIA</text>
+            <text x="402" y="198" text-anchor="middle" fill="#e5d7ba" font-size="8.5">ALISTAIR</text>
+            <text x="444" y="198" text-anchor="middle" fill="#e5d7ba" font-size="8.5">GWENDOLYN</text>
+          ` : `
+            <text x="385" y="138" text-anchor="middle" fill="#8d968e" font-size="13">Torn Portrait Frame</text>
+            <text x="385" y="158" text-anchor="middle" fill="#d49b4b" font-size="11">${scraps.length} / 4 Scraps Placed</text>
+          `}
+        </g>
+
+        <!-- Dust-Sheeted Armchair (Left-Center) -->
+        <path d="M235,345 Q245,275 305,275 Q355,275 360,345 L370,405 L228,405 Z" fill="#6b726c" stroke="#2c312d" stroke-width="2" opacity="0.82"/>
+
+        <!-- Persian Rug Corner & Scrap -->
+        <polygon points="360,420 675,420 715,525 320,525" fill="#472222" stroke="#7c562c" stroke-width="2"/>
+        <polygon points="385,435 655,435 685,510 355,510" fill="none" stroke="#9b7843" stroke-width="1.5" stroke-dasharray="6 4"/>
+        ${!hasScrap('scrap_rug') ? `
+          <g class="hotspot" data-hotspot="scrap_rug">
+            <rect class="hotspot-glow" x="646" y="458" width="58" height="44" rx="5"/>
+            <polygon points="658,472 690,468 686,492 654,490" fill="#d4c09a" stroke="#523f2a"/>
+            <text x="674" y="514" text-anchor="middle" fill="#d49b4b" font-size="10">Under Rug</text>
+          </g>
+        ` : ''}
+
+        <!-- Grand Piano (Right) -->
+        <g class="hotspot" data-hotspot="grand_piano">
+          <rect class="hotspot-glow" x="752" y="220" width="215" height="205" rx="6"/>
+          <path d="M775,285 Q825,235 945,255 L945,330 L768,330 Z" fill="#17120e" stroke="#453324" stroke-width="2"/>
+          <!-- Piano Lid Compartment indicator -->
+          ${pianoDone
+            ? `<polygon points="790,268 890,240 895,258 790,278" fill="#2c2118" stroke="#d49b4b" stroke-width="1.5"/>`
+            : `<line x1="785" y1="278" x2="910" y2="275" stroke="#d49b4b" stroke-width="1" stroke-dasharray="4 3"/>`
+          }
+          <rect x="765" y="328" width="128" height="18" fill="#e5d7ba" stroke="#1c150f"/>
+          <rect x="780" y="346" width="14" height="75" fill="#17120e"/>
+          <rect x="920" y="346" width="14" height="75" fill="#17120e"/>
+          <text x="855" y="214" text-anchor="middle" fill="#f2c57c" font-size="11">Grand Piano</text>
+        </g>
+
+        <!-- Piano Stool & Scrap -->
+        <rect x="788" y="388" width="54" height="14" rx="3" fill="#3a281c" stroke="#18100a"/>
+        <rect x="802" y="402" width="8" height="36" fill="#261a11"/>
+        <rect x="822" y="402" width="8" height="36" fill="#261a11"/>
+        ${!hasScrap('scrap_stool') ? `
+          <g class="hotspot" data-hotspot="scrap_stool">
+            <rect class="hotspot-glow" x="782" y="366" width="66" height="44" rx="5"/>
+            <polygon points="796,378 828,375 832,392 798,394" fill="#d9c6a3" stroke="#523f2a"/>
+            <text x="815" y="450" text-anchor="middle" fill="#d49b4b" font-size="10">Stool Scrap</text>
+          </g>
+        ` : ''}
+      </svg>`;
+    }
+  },
+
+  scullery: {
+    id: 'scullery',
+    shortName: 'Scullery',
+    name: 'III. The Scullery',
+    subtitle: 'Cold flagstones, copper pans & a locked ledger',
+    dark: false,
+    renderSVG(state) {
+      const ledgerSolved = state.puzzles.scullery.solved;
+      const drawingHere = !state.keepsakes.includes('drawing');
+      const oilHere = !state.oilCansUsed.includes('scullery_oil');
+
+      return `
+      <svg class="scene-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice">
+        <rect width="1000" height="560" fill="#171d1a"/>
+        <!-- Cold Stone Walls -->
+        <g stroke="#0e1210" stroke-width="2" fill="#202724">
+          <rect x="0" y="0" width="1000" height="385" fill="#1b221f"/>
+          <line x1="0" y1="80" x2="1000" y2="80"/><line x1="0" y1="160" x2="1000" y2="160"/>
+          <line x1="0" y1="240" x2="1000" y2="240"/><line x1="0" y1="320" x2="1000" y2="320"/>
+        </g>
+        <rect x="0" y="385" width="1000" height="175" fill="#131816"/>
+
+        <!-- Hanging Copper Pans Rack -->
+        <line x1="140" y1="108" x2="490" y2="108" stroke="#474d49" stroke-width="5"/>
+        ${[190, 275, 365, 445].map((px, i) => `
+          <line x1="${px}" y1="108" x2="${px}" y2="138" stroke="#6c736e" stroke-width="2"/>
+          <circle cx="${px}" cy="${165 + (i%2)*8}" r="${26 - i*2}" fill="#7f4e32" stroke="#361e11" stroke-width="2"/>
+          <circle cx="${px}" cy="${165 + (i%2)*8}" r="${18 - i*2}" fill="#623a23"/>
+        `).join('')}
+
+        <!-- Pantry Door with Pinned Threatening Letter (Left) -->
+        <rect x="65" y="135" width="145" height="250" fill="#241e18" stroke="#110d0a" stroke-width="3"/>
+        <rect x="82" y="155" width="110" height="90" fill="#1b1611" stroke="#382f25"/>
+        <g class="hotspot" data-hotspot="pantry_letter">
+          <rect class="hotspot-glow" x="102" y="168" width="72" height="72" rx="4"/>
+          <rect x="112" y="176" width="50" height="58" fill="#d9c6a3" stroke="#3b2f24"/>
+          <circle cx="137" cy="182" r="4" fill="#7a2e2e"/>
+          <line x1="120" y1="196" x2="154" y2="196" stroke="#423321" stroke-width="1.5"/>
+          <line x1="120" y1="206" x2="152" y2="206" stroke="#423321" stroke-width="1.5"/>
+          <text x="137" y="255" text-anchor="middle" fill="#d49b4b" font-size="10">Pinned Letter</text>
+        </g>
+
+        <!-- Wall Hook with Staff Wage Slips -->
+        <g class="hotspot" data-hotspot="wage_slips">
+          <rect class="hotspot-glow" x="260" y="218" width="90" height="86" rx="5"/>
+          <circle cx="305" cy="228" r="5" fill="#b68944"/>
+          <rect x="275" y="234" width="60" height="54" fill="#c9b58e" stroke="#4a3925" transform="rotate(-3 305 260)"/>
+          <rect x="280" y="238" width="56" height="52" fill="#e5d7ba" stroke="#4a3925" transform="rotate(2 305 260)"/>
+          <text x="305" y="262" text-anchor="middle" fill="#272018" font-size="9">WAGE SLIP</text>
+          <text x="305" y="275" text-anchor="middle" fill="#7a2e2e" font-size="9">14 / 09 / 78</text>
+          <text x="305" y="314" text-anchor="middle" fill="#d49b4b" font-size="10">Wage Slips</text>
+        </g>
+
+        <!-- Stone Sink (Back Right) -->
+        <rect x="690" y="265" width="220" height="120" fill="#2d3430" stroke="#121614" stroke-width="2"/>
+        <path d="M800,265 L800,235 Q800,218 782,218" stroke="#6c736e" stroke-width="6" fill="none"/>
+
+        <!-- Heavy Oak Kitchen Table & Locked Ledger (Center) -->
+        <rect x="370" y="325" width="320" height="18" fill="#3a2c20" stroke="#18120c" stroke-width="2"/>
+        <rect x="395" y="343" width="18" height="95" fill="#291f16"/>
+        <rect x="645" y="343" width="18" height="95" fill="#291f16"/>
+
+        <g class="hotspot" data-hotspot="scullery_ledger">
+          <rect class="hotspot-glow" x="455" y="275" width="135" height="56" rx="5"/>
+          <rect x="466" y="286" width="112" height="38" rx="3" fill="#3d1e1e" stroke="#d49b4b" stroke-width="1.8"/>
+          <rect x="510" y="284" width="24" height="42" fill="#8f7248"/>
+          <text x="522" y="270" text-anchor="middle" fill="#f2c57c" font-size="11">${ledgerSolved ? 'Ledger Unlocked' : 'Locked Ledger'}</text>
+        </g>
+
+        <!-- Keepsake #3: Child's Drawing of a House -->
+        ${drawingHere ? `
+          <g class="hotspot" data-hotspot="keepsake_drawing">
+            <rect class="hotspot-glow" x="375" y="275" width="68" height="50" rx="5"/>
+            <polygon points="384,320 434,316 438,286 388,290" fill="#c7ad82" stroke="#423321"/>
+            <path d="M398,312 L398,300 L410,293 L422,300 L422,312 Z" fill="none" stroke="#2d543c" stroke-width="1.6"/>
+            <text x="410" y="272" text-anchor="middle" fill="#bcc4bc" font-size="10">Child's Drawing</text>
+          </g>
+        ` : ''}
+
+        <!-- Oil Can on Scullery Shelf -->
+        ${oilHere ? `
+          <g class="hotspot" data-hotspot="oil_scullery">
+            <rect class="hotspot-glow" x="885" y="202" width="58" height="64" rx="5"/>
+            <rect x="898" y="220" width="32" height="38" rx="3" fill="#4f5951" stroke="#181c19" stroke-width="1.5"/>
+            <path d="M914,220 L918,208 L930,208" stroke="#8d968e" stroke-width="2.5" fill="none"/>
+            <text x="914" y="276" text-anchor="middle" fill="#d49b4b" font-size="10">Oil Can</text>
+          </g>
+        ` : ''}
+      </svg>`;
+    }
+  },
+
+  bedroom: {
+    id: 'bedroom',
+    shortName: 'Bedroom',
+    name: 'IV. Lady Margaret\u2019s Bedroom',
+    subtitle: 'Four-poster drapes, silver music box & watchful portrait',
+    dark: false,
+    renderSVG(state) {
+      const locketSolved = state.puzzles.bedroom.solved;
+      const secretOpen = state.puzzles.bedroom.secretPanelOpen;
+      const lavenderHere = !state.keepsakes.includes('lavender');
+      const oilHere = !state.oilCansUsed.includes('bedroom_oil');
+      const respawnOilHere = state.respawnedOilRoom === 'bedroom';
+
+      return `
+      <svg class="scene-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="lampBed" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f2c57c" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#d49b4b" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Deep Green Damask Bedroom Walls -->
+        <rect width="1000" height="560" fill="#15201b"/>
+        <rect x="0" y="380" width="1000" height="180" fill="#1a1511"/>
+
+        <!-- Four-Poster Mahogany Bed (Left) -->
+        <rect x="75" y="105" width="16" height="295" fill="#2d1d14"/>
+        <rect x="335" y="105" width="16" height="295" fill="#2d1d14"/>
+        <rect x="75" y="105" width="276" height="16" fill="#2d1d14"/>
+        <path d="M91,121 L145,121 L115,305 L91,305 Z" fill="#223029" opacity="0.85"/>
+        <path d="M335,121 L285,121 L315,305 L335,305 Z" fill="#223029" opacity="0.85"/>
+        <rect x="91" y="295" width="244" height="75" rx="6" fill="#2c3a32" stroke="#161d19" stroke-width="2"/>
+        <rect x="112" y="275" width="76" height="26" rx="8" fill="#cfc7b4"/>
+
+        <!-- Keepsake #4: Lavender Sachet on Pillow -->
+        ${lavenderHere ? `
+          <g class="hotspot" data-hotspot="keepsake_lavender">
+            <rect class="hotspot-glow" x="180" y="262" width="52" height="42" rx="6"/>
+            <rect x="192" y="272" width="28" height="22" rx="4" fill="#8b7ba1" stroke="#d9c6a3" stroke-width="1.2"/>
+            <text x="206" y="258" text-anchor="middle" fill="#bcc4bc" font-size="10">Lavender Sachet</text>
+          </g>
+        ` : ''}
+
+        <!-- Lady Margaret's Portrait (Center Wall - Secret Panel!) -->
+        <g class="hotspot" data-hotspot="margaret_portrait">
+          <rect class="hotspot-glow" x="435" y="72" width="150" height="196" rx="5"/>
+          <rect x="444" y="80" width="132" height="180" fill="#181512" stroke="#b68944" stroke-width="6"/>
+          ${secretOpen ? `
+            <rect x="454" y="90" width="112" height="160" fill="#0c0a09"/>
+            <text x="510" y="168" text-anchor="middle" fill="#f2c57c" font-size="12">Secret Panel Open</text>
+          ` : `
+            <rect x="454" y="90" width="112" height="160" fill="#202823"/>
+            <circle cx="510" cy="142" r="22" fill="#9ea39b"/>
+            <path d="M475,235 Q480,178 510,178 Q540,178 545,235 Z" fill="#2e3531"/>
+            <circle cx="510" cy="186" r="5" fill="#d49b4b"/>
+          `}
+          <text x="510" y="280" text-anchor="middle" fill="#f2c57c" font-size="11">Lady Margaret's Portrait</text>
+        </g>
+
+        <!-- Vanity Table with Music Box & Locket (Right) -->
+        <circle cx="775" cy="270" r="145" fill="url(#lampBed)"/>
+        <rect x="650" y="315" width="255" height="16" fill="#362419" stroke="#180f0a" stroke-width="2"/>
+        <rect x="668" y="331" width="14" height="82" fill="#261911"/>
+        <rect x="875" y="331" width="14" height="82" fill="#261911"/>
+
+        <!-- Silver Music Box -->
+        <g class="hotspot" data-hotspot="music_box">
+          <rect class="hotspot-glow" x="678" y="258" width="76" height="60" rx="5"/>
+          <rect x="688" y="276" width="56" height="36" rx="2" fill="#7c8782" stroke="#d49b4b" stroke-width="1.5"/>
+          <path d="M688,276 L716,262 L744,276" fill="#5e6863" stroke="#d49b4b"/>
+          <text x="716" y="252" text-anchor="middle" fill="#d49b4b" font-size="10">Music Box</text>
+        </g>
+
+        <!-- Locked Locket -->
+        <g class="hotspot" data-hotspot="silver_locket">
+          <rect class="hotspot-glow" x="782" y="264" width="66" height="54" rx="6"/>
+          <circle cx="815" cy="292" r="16" fill="${locketSolved ? '#2b2015' : '#96a09a'}" stroke="#d49b4b" stroke-width="2"/>
+          <text x="815" y="258" text-anchor="middle" fill="#f2c57c" font-size="10">${locketSolved ? 'Locket Open' : 'Silver Locket'}</text>
+        </g>
+
+        <!-- Oil Can by Hearth / Vanity -->
+        ${(oilHere || respawnOilHere) ? `
+          <g class="hotspot" data-hotspot="${respawnOilHere ? 'oil_respawn_bedroom' : 'oil_bedroom'}">
+            <rect class="hotspot-glow" x="898" y="348" width="58" height="64" rx="5"/>
+            <rect x="912" y="366" width="30" height="36" rx="3" fill="#4f5951" stroke="#d49b4b" stroke-width="1.5"/>
+            <path d="M927,366 L932,354 L942,354" stroke="#f2c57c" stroke-width="2.5" fill="none"/>
+            <text x="927" y="424" text-anchor="middle" fill="#f2c57c" font-size="10">${respawnOilHere ? 'Small Oil Tin' : 'Oil Can'}</text>
+          </g>
+        ` : ''}
+      </svg>`;
+    }
+  },
+
+  cellar: {
+    id: 'cellar',
+    shortName: 'Cellar',
+    name: 'V. The Cellar',
+    subtitle: 'Damp stone vaults \u2022 Grandfather clock & mirror',
+    dark: true,
+    renderSVG(state) {
+      const cState = state.puzzles.cellar;
+      const clockSolved = cState.clockSolved;
+      const mirrorSolved = cState.mirrorSolved;
+      const angle = cState.mirrorAngle; // 40 to 160, target ~122
+      const beamHitsNiche = clockSolved && angle >= 115 && angle <= 129;
+      const broochHere = !state.keepsakes.includes('brooch');
+      const oilHere = !state.oilCansUsed.includes('cellar_oil');
+      const respawnOilHere = state.respawnedOilRoom === 'cellar';
+
+      // Clock hand SVG rotations
+      const minDeg = (cState.minute / 60) * 360;
+      const hrDeg = ((cState.hour % 12) / 12) * 360 + (cState.minute / 60) * 30;
+
+      // Mirror light cone endpoint based on slider angle
+      // Mirror center is at (530, 260). Reflected ray sweeps across right wall (x=835)
+      const beamY = 260 + (122 - angle) * 3.8;
+
+      return `
+      <svg class="scene-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f2c57c" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#f2c57c" stop-opacity="0.08"/>
+          </linearGradient>
+        </defs>
+
+        <rect width="1000" height="560" fill="#0d110f"/>
+        <!-- Damp Brick & Stone Archways -->
+        <path d="M50,460 L50,150 Q260,35 500,150 Q740,35 950,150 L950,460 Z" fill="#151b18" stroke="#090c0b" stroke-width="4"/>
+        <rect x="0" y="425" width="1000" height="135" fill="#101412"/>
+
+        <!-- Wine Racks (Left) -->
+        <rect x="75" y="190" width="155" height="235" fill="#231913" stroke="#0e0a07" stroke-width="2"/>
+        <g stroke="#3d2c21" stroke-width="2">
+          <line x1="75" y1="245" x2="230" y2="245"/><line x1="75" y1="305" x2="230" y2="305"/>
+          <line x1="75" y1="365" x2="230" y2="365"/>
+        </g>
+        ${[215, 275, 335].map(y => [102, 138, 174, 206].map(x => `<circle cx="${x}" cy="${y}" r="8" fill="#1d2d22" stroke="#0a0f0c"/>`).join('')).join('')}
+
+        <!-- Keepsake #5: Hartley Family Brooch -->
+        ${broochHere ? `
+          <g class="hotspot" data-hotspot="keepsake_brooch">
+            <rect class="hotspot-glow" x="188" y="370" width="52" height="44" rx="6"/>
+            <circle cx="214" cy="392" r="10" fill="#8d968e" stroke="#f2c57c" stroke-width="2"/>
+            <circle cx="214" cy="392" r="4" fill="#d49b4b"/>
+            <text x="214" y="425" text-anchor="middle" fill="#f2c57c" font-size="10">Silver Brooch</text>
+          </g>
+        ` : ''}
+
+        <!-- Grandfather Clock (Center-Left) -->
+        <g class="hotspot" data-hotspot="grandfather_clock">
+          <rect class="hotspot-glow" x="285" y="110" width="115" height="320" rx="6"/>
+          <rect x="298" y="120" width="88" height="300" fill="#2a1d14" stroke="#110b07" stroke-width="2"/>
+          <circle cx="342" cy="175" r="34" fill="#dfd2b5" stroke="#8f7248" stroke-width="3"/>
+          <!-- Dynamic Hands -->
+          <line x1="342" y1="175" x2="342" y2="155" stroke="#1d1610" stroke-width="3" stroke-linecap="round" transform="rotate(${hrDeg} 342 175)"/>
+          <line x1="342" y1="175" x2="342" y2="147" stroke="#7a2e2e" stroke-width="2" stroke-linecap="round" transform="rotate(${minDeg} 342 175)"/>
+          <circle cx="342" cy="175" r="3" fill="#1d1610"/>
+          <rect x="316" y="226" width="52" height="130" fill="#1a120c" stroke="#59412b"/>
+          <circle cx="342" cy="325" r="12" fill="#b68944"/>
+          <text x="342" y="105" text-anchor="middle" fill="#f2c57c" font-size="11">${clockSolved ? 'Clock (11:40)' : 'Grandfather Clock'}</text>
+        </g>
+
+        <!-- Large Tilted Mirror (Center) -->
+        <g class="hotspot" data-hotspot="cellar_mirror">
+          <rect class="hotspot-glow" x="470" y="138" width="120" height="225" rx="6"/>
+          <rect x="482" y="148" width="96" height="202" rx="44" fill="#263331" stroke="#b68944" stroke-width="5"/>
+          <ellipse cx="530" cy="250" rx="34" ry="72" fill="#3a4c48" opacity="0.45"/>
+          <text x="530" y="130" text-anchor="middle" fill="#f2c57c" font-size="11">${clockSolved ? 'Mirror (Adjust Angle)' : 'Mirror Frame'}</text>
+        </g>
+
+        <!-- Reflected Light Beam when Clock Solved -->
+        ${clockSolved ? `
+          <polygon points="530,245 530,275 845,${beamY + 42} 845,${beamY - 42}" fill="url(#beamGrad)" pointer-events="none"/>
+        ` : ''}
+
+        <!-- Bricked Wall & Hidden Niche (Right) -->
+        <rect x="755" y="135" width="175" height="290" fill="#261f1d" stroke="#120e0d" stroke-width="2"/>
+        <g stroke="#181312" stroke-width="2">
+          <line x1="755" y1="180" x2="930" y2="180"/><line x1="755" y1="225" x2="930" y2="225"/>
+          <line x1="755" y1="270" x2="930" y2="270"/><line x1="755" y1="315" x2="930" y2="315"/>
+          <line x1="755" y1="360" x2="930" y2="360"/>
+        </g>
+
+        ${mirrorSolved ? `
+          <rect x="795" y="218" width="92" height="92" fill="#0d0a09" stroke="#d49b4b" stroke-width="2"/>
+          <text x="841" y="268" text-anchor="middle" fill="#f2c57c" font-size="11">Niche Open</text>
+        ` : beamHitsNiche ? `
+          <g class="hotspot" data-hotspot="hidden_niche">
+            <rect class="hotspot-glow" x="790" y="212" width="102" height="102" rx="4"/>
+            <rect x="796" y="218" width="90" height="90" fill="none" stroke="#f2c57c" stroke-width="2.2" stroke-dasharray="5 3"/>
+            <text x="841" y="266" text-anchor="middle" fill="#f2c57c" font-size="11">Tap Niche!</text>
+          </g>
+        ` : ''}
+
+        <!-- Oil Can / Respawned Small Oil Tin -->
+        ${(oilHere || respawnOilHere) ? `
+          <g class="hotspot" data-hotspot="${respawnOilHere ? 'oil_respawn_cellar' : 'oil_cellar'}">
+            <rect class="hotspot-glow" x="625" y="355" width="58" height="62" rx="5"/>
+            <rect x="638" y="372" width="30" height="36" rx="3" fill="#4f5951" stroke="#d49b4b" stroke-width="1.5"/>
+            <path d="M653,372 L658,360 L668,360" stroke="#f2c57c" stroke-width="2.5" fill="none"/>
+            <text x="654" y="430" text-anchor="middle" fill="#f2c57c" font-size="10">${respawnOilHere ? 'Small Oil Tin' : 'Oil Can'}</text>
+          </g>
+        ` : ''}
+      </svg>`;
+    }
+  },
+
+  attic: {
+    id: 'attic',
+    shortName: 'Attic',
+    name: 'VI. The Attic',
+    subtitle: 'Pigeon loft, storm-lashed skylight & the eaves beyond',
+    dark: true,
+    renderSVG(state) {
+      const trunkSolved = state.puzzles.attic.solved;
+      const frag6Done = state.fragmentsRestored.includes(6);
+
+      return `
+      <svg class="scene-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice">
+        <rect width="1000" height="560" fill="#0d110f"/>
+        <!-- Slanted Attic Roof & Timber Beams -->
+        <polygon points="0,240 500,30 1000,240 1000,560 0,560" fill="#171411"/>
+        <line x1="0" y1="240" x2="500" y2="30" stroke="#2c2118" stroke-width="14"/>
+        <line x1="1000" y1="240" x2="500" y2="30" stroke="#2c2118" stroke-width="14"/>
+        <line x1="220" y1="150" x2="220" y2="430" stroke="#261c14" stroke-width="10"/>
+        <line x1="780" y1="150" x2="780" y2="430" stroke="#261c14" stroke-width="10"/>
+        <rect x="0" y="425" width="1000" height="135" fill="#1c1510"/>
+
+        <!-- Storm Skylight (Top Center) -->
+        <polygon points="410,95 590,95 620,185 380,185" fill="#1b2b29" stroke="#3b2f24" stroke-width="5"/>
+        <line x1="500" y1="95" x2="500" y2="185" stroke="#3b2f24" stroke-width="3"/>
+        <g stroke="#a8c2ba" stroke-opacity="0.35" stroke-width="1.5">
+          <line x1="435" y1="102" x2="418" y2="178"/><line x1="535" y1="105" x2="518" y2="180"/>
+        </g>
+
+        <!-- Abandoned Pigeon Loft Cages (Left) -->
+        <rect x="68" y="255" width="135" height="170" fill="#231c16" stroke="#110d0a" stroke-width="2"/>
+        <g stroke="#58615b" stroke-width="1.5">
+          <line x1="88" y1="255" x2="88" y2="425"/><line x1="112" y1="255" x2="112" y2="425"/>
+          <line x1="136" y1="255" x2="136" y2="425"/><line x1="160" y1="255" x2="160" y2="425"/>
+          <line x1="68" y1="335" x2="203" y2="335"/>
+        </g>
+
+        <!-- Iron-Bound Steamer Trunk with 3 Symbol Dials (Center) -->
+        <g class="hotspot" data-hotspot="attic_trunk">
+          <rect class="hotspot-glow" x="400" y="315" width="205" height="120" rx="6"/>
+          <rect x="412" y="330" width="180" height="95" rx="4" fill="#2d2018" stroke="#b68944" stroke-width="2.5"/>
+          <rect x="412" y="362" width="180" height="8" fill="#171310"/>
+          <circle cx="462" cy="366" r="6" fill="#d49b4b"/>
+          <circle cx="502" cy="366" r="6" fill="#d49b4b"/>
+          <circle cx="542" cy="366" r="6" fill="#d49b4b"/>
+          <text x="502" y="312" text-anchor="middle" fill="#f2c57c" font-size="11">${trunkSolved ? 'Trunk Open' : 'Symbol Steamer Trunk'}</text>
+        </g>
+
+        <!-- Eaves Sanctuary Door (Right) -->
+        <g class="hotspot" data-hotspot="eaves_door">
+          <rect class="hotspot-glow" x="695" y="218" width="110" height="212" rx="5"/>
+          <rect x="705" y="228" width="90" height="196" fill="${frag6Done ? '#261e16' : '#1b1713'}" stroke="${frag6Done ? '#f2c57c' : '#58615b'}" stroke-width="2.5"/>
+          ${frag6Done ? `<rect x="713" y="236" width="8" height="180" fill="#f2c57c" opacity="0.22"/>` : ''}
+          <circle cx="722" cy="330" r="5" fill="#d49b4b"/>
+          <text x="750" y="212" text-anchor="middle" fill="#f2c57c" font-size="11">${frag6Done ? 'Enter the Eaves' : 'Boarded Eaves Door'}</text>
+        </g>
+      </svg>`;
+    }
+  }
+};
+
+function renderEndingIllustration(endingKey) {
+  if (endingKey === 'truth') {
+    return `
+    <svg viewBox="0 0 640 360" width="100%" height="100%">
+      <rect width="640" height="360" fill="#141e1a"/>
+      <path d="M0,250 Q180,220 380,245 T640,230 L640,360 L0,360 Z" fill="#0d1310"/>
+      <!-- Iron Gates Opening into Grey Rain -->
+      <line x1="180" y1="90" x2="180" y2="290" stroke="#48524d" stroke-width="8"/>
+      <line x1="460" y1="90" x2="460" y2="290" stroke="#48524d" stroke-width="8"/>
+      <rect x="260" y="135" width="120" height="150" fill="#1d2823" stroke="#8d968e" stroke-width="2"/>
+      <!-- Two Silhouettes in Mist -->
+      <circle cx="298" cy="205" r="14" fill="#9da69e"/>
+      <path d="M278,285 Q282,226 298,226 Q314,226 318,285 Z" fill="#3a4640"/>
+      <circle cx="342" cy="212" r="13" fill="#b4bdb5"/>
+      <path d="M324,285 Q328,232 342,232 Q356,232 360,285 Z" fill="#2a352f"/>
+      <!-- Sealed Will in Hand -->
+      <rect x="330" y="245" width="16" height="12" fill="#e5d7ba" stroke="#7a2e2e"/>
+    </svg>`;
+  }
+  if (endingKey === 'burn') {
+    return `
+    <svg viewBox="0 0 640 360" width="100%" height="100%">
+      <rect width="640" height="360" fill="#120d0c"/>
+      <rect x="190" y="95" width="260" height="215" fill="#1e1714" stroke="#3a2c24" stroke-width="4"/>
+      <path d="M240,310 L240,175 Q320,130 400,175 L400,310 Z" fill="#090706"/>
+      <!-- Hearth Fire Consuming Parchment -->
+      <path d="M295,295 Q305,235 322,205 Q340,245 348,295 Z" fill="#d4722c" opacity="0.85"/>
+      <path d="M308,295 Q320,250 332,230 Q342,265 340,295 Z" fill="#f2c57c" opacity="0.9"/>
+      <polygon points="292,272 344,264 338,286 286,288" fill="#423325" stroke="#f2c57c" stroke-width="1"/>
+      <circle cx="150" cy="215" r="16" fill="#2b231e"/>
+    </svg>`;
+  }
+  // True Ending: Morning Light Through the Conservatory
+  return `
+  <svg viewBox="0 0 640 360" width="100%" height="100%">
+    <defs>
+      <linearGradient id="dawnSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2c3e38"/>
+        <stop offset="55%" stop-color="#7c6848"/>
+        <stop offset="100%" stop-color="#d49b4b"/>
+      </linearGradient>
+    </defs>
+    <rect width="640" height="360" fill="url(#dawnSky)"/>
+    <path d="M0,260 Q180,225 380,250 T640,235 L640,360 L0,360 Z" fill="#18221d"/>
+    <!-- Conservatory Arches Open to Dawn -->
+    <path d="M120,330 L120,115 Q320,25 520,115 L520,330" fill="none" stroke="#1e2923" stroke-width="8"/>
+    <!-- Wren & Eleanor Walking Out Side by Side -->
+    <circle cx="295" cy="200" r="14" fill="#d9c6a3"/>
+    <path d="M275,295 Q280,222 295,222 Q310,222 315,295 Z" fill="#1c2722"/>
+    <circle cx="345" cy="204" r="14" fill="#e5d7ba"/>
+    <path d="M325,295 Q330,226 345,226 Q360,226 365,295 Z" fill="#2c3a32"/>
+    <line x1="312" y1="255" x2="328" y2="255" stroke="#e5d7ba" stroke-width="3"/>
+    <!-- Foxglove Bloom -->
+    <circle cx="165" cy="285" r="5" fill="#b47ea5"/><circle cx="172" cy="274" r="5" fill="#b47ea5"/>
+  </svg>`;
+}
+</script>
+<script>
+/* ==========================================================================
+   SECTION 4: GAME STATE & AUTOSAVE (MEMORY + TRY/CATCH LOCALSTORAGE)
+   ========================================================================== */
+const SAVE_KEY = 'ashworth_manor_last_letter_v1';
+
+function createInitialState() {
+  return {
+    started: false,
+    currentRoom: 'conservatory',
+    unlockedRooms: ['conservatory'],
+    heldItem: null, // { id, name, icon, type, originRoom }
+    lampOn: false,
+    lampOil: 100,
+    oilCansUsed: [],
+    respawnedOilRoom: null, // 'bedroom' or 'cellar' if oil ran dry
+    keepsakes: [], // ['ribbon', 'watch', 'drawing', 'lavender', 'brooch']
+    fragmentsEarned: [], // fragments unlocked by puzzles
+    fragmentsRestored: [], // fragments assembled via jigsaw
+    finalPageFound: false,
+    notebook: [
+      { id: 'start', title: 'Solicitor\u2019s Note', text: 'Lady Margaret left you the manor\u2014and the torn top half of Eleanor\u2019s 1978 letter. Begin in the Conservatory.' }
+    ],
+    puzzles: {
+      conservatory: { slots: [null, null, null, null], solved: false },
+      drawing: { scrapsPlaced: [], pianoSolved: false },
+      scullery: { solved: false, dial: [0, 0, 0, 0] },
+      bedroom: { musicHeard: false, solved: false, dial: [1, 1, 1, 1], secretPanelOpen: false },
+      cellar: { hour: 9, minute: 15, clockSolved: false, mirrorAngle: 65, mirrorSolved: false },
+      attic: { dials: [0, 0, 0], solved: false }
+    },
+    endingReached: null
+  };
+}
+
+let GameState = createInitialState();
+
+function saveGame() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(GameState));
+  } catch (e) {
+    // Graceful fallback: progress remains in memory
+  }
+}
+
+function loadSavedGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || !parsed.puzzles) return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+function addNote(id, title, text) {
+  if (GameState.notebook.some(n => n.id === id)) return;
+  GameState.notebook.push({ id, title, text });
+  const badge = document.getElementById('notes-badge');
+  if (badge) badge.style.display = 'block';
+  saveGame();
+}
+
+/* ==========================================================================
+   SECTION 5: JIGSAW, PUZZLE MODALS & INTERACTION LOGIC
+   ========================================================================== */
+const Modal = {
+  backdrop: () => document.getElementById('modal-backdrop'),
+  panel: () => document.getElementById('modal-panel'),
+  title: () => document.getElementById('modal-title'),
+  body: () => document.getElementById('modal-body'),
+
+  open(titleText, htmlContent, parchment = false) {
+    this.panel().classList.toggle('parchment-theme', parchment);
+    this.title().textContent = titleText;
+    this.body().innerHTML = htmlContent;
+    this.backdrop().classList.add('open');
+  },
+
+  close() {
+    this.backdrop().classList.remove('open');
+    this.body().innerHTML = '';
+  },
+
+  isOpen() {
+    return this.backdrop().classList.contains('open');
+  }
+};
+
+function narrate(text) {
+  const el = document.getElementById('narration-text');
+  if (el) el.textContent = text;
+}
+
+let toastTimer = null;
+function showDiscoveryToast(kicker, title) {
+  const toast = document.getElementById('discovery-toast');
+  const kEl = document.getElementById('toast-kicker');
+  const tEl = document.getElementById('toast-title');
+  if (!toast || !kEl || !tEl) return;
+  kEl.textContent = kicker;
+  tEl.textContent = title;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+}
+
+function spawnTapSparkle(x, y) {
+  if (!x && !y) return;
+  const ring = document.createElement('div');
+  ring.className = 'tap-ring';
+  ring.style.left = x + 'px';
+  ring.style.top = y + 'px';
+  document.body.appendChild(ring);
+  setTimeout(() => ring.remove(), 580);
+}
+
+function awardFragment(fragId, unlockRoomId, roomLabel) {
+  if (!GameState.fragmentsEarned.includes(fragId)) {
+    GameState.fragmentsEarned.push(fragId);
+  }
+  if (unlockRoomId && !GameState.unlockedRooms.includes(unlockRoomId)) {
+    GameState.unlockedRooms.push(unlockRoomId);
+    addNote(`key_${unlockRoomId}`, `${roomLabel} Key`, `Unlocked passage into ${roomLabel}.`);
+    showDiscoveryToast('Passage Unlocked', `${roomLabel} Key Obtained`);
+  }
+  saveGame();
+  updateHUD();
+  openJigsawModal(fragId);
+}
+
+/* --- Drag-to-Fit + Tap-to-Place Torn Fragment Jigsaw --- */
+function openJigsawModal(fragId) {
+  const frag = STORY_DATA.fragments.find(f => f.id === fragId);
+  if (!frag) return;
+  AudioEngine.playPaperRustle();
+
+  const order = [0, 1, 2, 3];
+  const shuffled = [...order].sort(() => Math.random() - 0.5);
+  let placed = [false, false, false, false];
+  let selectedIdx = null;
+
+  const renderJigsaw = () => {
+    const done = placed.every(Boolean);
+    if (done) {
+      if (!GameState.fragmentsRestored.includes(fragId)) {
+        GameState.fragmentsRestored.push(fragId);
+        addNote(`frag_${fragId}`, `Letter Fragment ${fragId}`, `Restored text mentions: ${frag.keyword}.`);
+        saveGame();
+        updateHUD();
+      }
+      AudioEngine.playDiscoveryChord();
+      showDiscoveryToast(`Letter Restored (${GameState.fragmentsRestored.length}/6)`, frag.title);
+      Modal.open(frag.title, `
+        <div class="letter-sheet">
+          <div class="letter-tag">Fragment ${fragId} Restored</div>
+          <div class="letter-fragment-block">${frag.fullText}</div>
+          <p style="font-style:italic; font-size:0.9rem;">This page has been bound back into your mother\u2019s letter.</p>
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+            <button class="gothic-btn" id="btn-jigsaw-done">Continue</button>
+          </div>
+        </div>
+      `, true);
+      document.getElementById('btn-jigsaw-done').onclick = () => {
+        Modal.close();
+        renderCurrentScene();
+      };
+      return;
+    }
+
+    Modal.open(`Assemble ${frag.title}`, `
+      <div class="jigsaw-workspace">
+        <p style="margin:0; font-size:0.9rem; text-align:center;">
+          Drag each torn scrap onto its matching space\u2014or tap a scrap, then tap its space.
+        </p>
+        <div class="jigsaw-board" id="jigsaw-board">
+          <div class="jigsaw-slots-grid">
+            ${order.map(i => `
+              <div class="jigsaw-slot ${placed[i] ? 'filled' : ''}" data-slot="${i}">
+                ${placed[i] ? frag.jigsawPieces[i] : `Torn Space ${i + 1}`}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="jigsaw-tray" id="jigsaw-tray">
+          ${shuffled.map(i => `
+            <button class="jigsaw-piece ${placed[i] ? 'placed' : ''} ${selectedIdx === i ? 'selected' : ''}" data-piece="${i}">
+              ${frag.jigsawPieces[i]}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `, true);
+
+    const slots = Modal.body().querySelectorAll('.jigsaw-slot');
+    const pieces = Modal.body().querySelectorAll('.jigsaw-piece');
+
+    slots.forEach(slot => {
+      slot.addEventListener('click', () => {
+        const sIdx = Number(slot.dataset.slot);
+        if (placed[sIdx] || selectedIdx === null) return;
+        if (selectedIdx === sIdx) {
+          placed[sIdx] = true;
+          selectedIdx = null;
+          AudioEngine.playPaperRustle();
+          renderJigsaw();
+        } else {
+          AudioEngine.playClick(220);
+          selectedIdx = null;
+          renderJigsaw();
+        }
+      });
+    });
+
+    pieces.forEach(piece => {
+      const pIdx = Number(piece.dataset.piece);
+      let dragging = false;
+      let startX = 0, startY = 0;
+
+      piece.addEventListener('pointerdown', (ev) => {
+        if (placed[pIdx]) return;
+        piece.setPointerCapture(ev.pointerId);
+        startX = ev.clientX;
+        startY = ev.clientY;
+        dragging = false;
+
+        const onMove = (mv) => {
+          const dist = Math.hypot(mv.clientX - startX, mv.clientY - startY);
+          if (dist > 8 && !dragging) {
+            dragging = true;
+            piece.classList.add('dragging');
+            piece.style.width = piece.offsetWidth + 'px';
+          }
+          if (dragging) {
+            piece.style.left = (mv.clientX - piece.offsetWidth / 2) + 'px';
+            piece.style.top = (mv.clientY - piece.offsetHeight / 2) + 'px';
+            slots.forEach(sl => {
+              const r = sl.getBoundingClientRect();
+              const over = mv.clientX >= r.left && mv.clientX <= r.right && mv.clientY >= r.top && mv.clientY <= r.bottom;
+              sl.classList.toggle('target-active', over && Number(sl.dataset.slot) === pIdx);
+            });
+          }
+        };
+
+        const onUp = (up) => {
+          piece.removeEventListener('pointermove', onMove);
+          piece.removeEventListener('pointerup', onUp);
+          piece.removeEventListener('pointercancel', onUp);
+
+          if (dragging) {
+            piece.classList.remove('dragging');
+            piece.style.left = '';
+            piece.style.top = '';
+            piece.style.width = '';
+            let matched = false;
+            slots.forEach(sl => {
+              const r = sl.getBoundingClientRect();
+              const over = up.clientX >= r.left && up.clientX <= r.right && up.clientY >= r.top && up.clientY <= r.bottom;
+              if (over && Number(sl.dataset.slot) === pIdx && !placed[pIdx]) {
+                matched = true;
+              }
+            });
+            if (matched) {
+              placed[pIdx] = true;
+              selectedIdx = null;
+              AudioEngine.playPaperRustle();
+              renderJigsaw();
+            } else {
+              AudioEngine.playClick(240);
+              renderJigsaw();
+            }
+          } else {
+            // Tap-to-select fallback
+            selectedIdx = (selectedIdx === pIdx) ? null : pIdx;
+            AudioEngine.playClick(460);
+            renderJigsaw();
+          }
+        };
+
+        piece.addEventListener('pointermove', onMove);
+        piece.addEventListener('pointerup', onUp);
+        piece.addEventListener('pointercancel', onUp);
+      });
+    });
+  };
+
+  renderJigsaw();
+}
+
+/* --- Held Item (1-Slot Rule) Helpers --- */
+function pickUpItem(item) {
+  if (GameState.heldItem) {
+    AudioEngine.playClick(220);
+    narrate(`Your hands are full with ${GameState.heldItem.name}. Tap the Carried slot below to put it down first.`);
+    return false;
+  }
+  GameState.heldItem = item;
+  AudioEngine.playClick(540);
+  narrate(`Picked up: ${item.name}. (You can carry only one item at a time.)`);
+  saveGame();
+  updateHUD();
+  renderCurrentScene();
+  return true;
+}
+
+function putDownHeldItem() {
+  if (!GameState.heldItem) {
+    narrate('Your hands are empty. Tap glowing items in the room to pick them up or inspect.');
+    return;
+  }
+  const item = GameState.heldItem;
+  if (item.type === 'oil') {
+    refillLamp(35, 'You pour the spare oil tin into your lamp.');
+    GameState.heldItem = null;
+    saveGame();
+    updateHUD();
+    renderCurrentScene();
+    return;
+  }
+  Modal.open('Carried Item (1-Slot)', `
+    <div class="puzzle-box">
+      <p class="puzzle-desc"><strong>${item.icon} ${item.name}</strong></p>
+      <p class="puzzle-desc">${item.desc || 'You are carrying this in your only free hand.'}</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+        <button class="gothic-btn secondary" id="btn-drop-item">Return Where Found</button>
+        <button class="gothic-btn" id="btn-keep-item">Keep Holding</button>
+      </div>
+    </div>
+  `);
+    document.getElementById('btn-drop-item').onclick = () => {
+    const dropped = GameState.heldItem;
+    if (dropped && dropped.type === 'oil') {
+      const oilMap = {
+        oil_conservatory: 'conservatory_oil',
+        oil_scullery: 'scullery_oil',
+        oil_bedroom: 'bedroom_oil',
+        oil_cellar: 'cellar_oil'
+      };
+      const key = oilMap[dropped.id];
+      if (key) GameState.oilCansUsed = GameState.oilCansUsed.filter(x => x !== key);
+    }
+    GameState.heldItem = null;
+    AudioEngine.playClick(340);
+    Modal.close();
+    narrate(`You carefully return the ${dropped.name} to where you found it.`);
+    saveGame();
+    updateHUD();
+    renderCurrentScene();
+  };
+  document.getElementById('btn-keep-item').onclick = () => Modal.close();
+}
+
+/* --- Oil Lamp Mechanics --- */
+function refillLamp(amount, message) {
+  GameState.lampOil = Math.min(100, GameState.lampOil + amount);
+  AudioEngine.playClick(420);
+  narrate(message);
+  AudioEngine.emitSubtitle('[Oil glugs gently into the brass reservoir]', 2500);
+  saveGame();
+  updateHUD();
+  renderCurrentScene();
+}
+
+function toggleLamp() {
+  if (GameState.lampOn) {
+    GameState.lampOn = false;
+    AudioEngine.playClick(310);
+    narrate('You turn the brass wick down and extinguish the oil lamp.');
+  } else {
+    if (GameState.lampOil <= 0) {
+      AudioEngine.playClick(200);
+      narrate('The lamp reservoir is dry. Look in the previous room for a spare oil tin.');
+      return;
+    }
+    GameState.lampOn = true;
+    AudioEngine.playClick(580);
+    AudioEngine.emitSubtitle('[A match flares; the oil lamp catches with a warm amber glow]', 2600);
+    narrate('The brass oil lamp casts a warm circle of amber light.');
+  }
+  saveGame();
+  updateHUD();
+  updateDarknessVeil();
+}
+
+/* --- Room Hotspot Handler --- */
+function handleHotspot(hotspotId) {
+  AudioEngine.ensureContext();
+  const room = SCENES[GameState.currentRoom];
+  if (room.dark && !GameState.lampOn) {
+    narrate('It is too dark to make out anything. Light your oil lamp first.');
+    return;
+  }
+
+  // 1. CONSERVATORY
+  if (hotspotId === 'herbarium') {
+    AudioEngine.playPaperRustle();
+    addNote('herbarium', 'Herbarium Blooming Months', 'Bluebell: May \u2022 Foxglove: June \u2022 Heather: August \u2022 Michaelmas Daisy: September.');
+    Modal.open('Lady Margaret\u2019s Herbarium', `
+      <div class="letter-sheet">
+        <p style="margin-top:0;">Pressed specimens lie beneath brittle tissue paper, dated in neat ink:</p>
+        <div class="letter-fragment-block">
+          <strong>Bluebell</strong> \u2014 <em>Hyacinthoides non-scripta</em> \u2014 Blooms in <strong>May</strong><br>
+          <strong>Foxglove</strong> \u2014 <em>Digitalis purpurea</em> \u2014 Blooms in <strong>June</strong><br>
+          <strong>Heather</strong> \u2014 <em>Calluna vulgaris</em> \u2014 Blooms in <strong>August</strong><br>
+          <strong>Michaelmas Daisy</strong> \u2014 <em>Aster amellus</em> \u2014 Blooms in <strong>September</strong>
+        </div>
+        <p style="font-style:italic; font-size:0.9rem;">Carry the four clay pots one at a time to the planter trough in calendar order.</p>
+      </div>
+    `, true);
+    return;
+  }
+
+  if (hotspotId.startsWith('pot_')) {
+    if (GameState.puzzles.conservatory.solved) {
+      narrate('The four blooms already rest in their rightful order.');
+      return;
+    }
+    const potId = hotspotId.replace('pot_', '');
+    const names = {
+      bluebell: 'Bluebell Pot',
+      foxglove: 'Foxglove Pot',
+      heather: 'Heather Pot',
+      daisy: 'Michaelmas Daisy Pot'
+    };
+    pickUpItem({
+      id: potId,
+      name: names[potId],
+      icon: '\uD83E\uDEB4',
+      type: 'pot',
+      originRoom: 'conservatory',
+      desc: 'A heavy terracotta pot. Tap the Planter Trough to place it in one of the four seasonal slots.'
+    });
+    return;
+  }
+
+  if (hotspotId === 'planter') {
+    openPlanterModal();
+    return;
+  }
+
+  if (hotspotId === 'brass_drawer') {
+    if (!GameState.puzzles.conservatory.solved) {
+      AudioEngine.playClick(210);
+      narrate('The brass drawer under the planter is locked shut by hidden wooden pegs.');
+    } else if (!GameState.fragmentsRestored.includes(1)) {
+      openJigsawModal(1);
+    } else {
+      narrate('The brass drawer is empty now; you have taken Fragment I and the Drawing Room key.');
+    }
+    return;
+  }
+
+  if (hotspotId === 'door_drawing') {
+    if (GameState.unlockedRooms.includes('drawing')) {
+      goToRoom('drawing');
+    } else {
+      AudioEngine.playClick(200);
+      narrate('The oak door to the Drawing Room is locked. Search the brass drawer beneath the planter.');
+    }
+    return;
+  }
+
+  // 2. DRAWING ROOM
+  if (hotspotId.startsWith('scrap_')) {
+    const labels = {
+      scrap_stool: 'Canvas Scrap (Piano Stool)',
+      scrap_curtain: 'Canvas Scrap (Curtain)',
+      scrap_rug: 'Canvas Scrap (Under Rug)',
+      scrap_fireplace: 'Canvas Scrap (Fireplace)'
+    };
+    pickUpItem({
+      id: hotspotId,
+      name: labels[hotspotId],
+      icon: '\uD83E\uDDF5',
+      type: 'scrap',
+      originRoom: 'drawing',
+      desc: 'A torn oil-painted fragment of the Ashworth family portrait. Carry it to the gilded frame.'
+    });
+    return;
+  }
+
+  if (hotspotId === 'portrait_frame') {
+    const scraps = GameState.puzzles.drawing.scrapsPlaced;
+    if (GameState.heldItem && GameState.heldItem.type === 'scrap') {
+      const sId = GameState.heldItem.id;
+      if (!scraps.includes(sId)) scraps.push(sId);
+      GameState.heldItem = null;
+      AudioEngine.playPaperRustle();
+      saveGame();
+      updateHUD();
+      renderCurrentScene();
+      if (scraps.length === 4) {
+        AudioEngine.playUnlockChime();
+        addNote('portrait_names', 'Family Portrait Order', 'Left to right: EDMUND, CECILIA, ALISTAIR, GWENDOLYN (initials E-C-A-G). Eleanor\u2019s face is scratched out.');
+        narrate('The four names emerge beneath the gilded frame: EDMUND, CECILIA, ALISTAIR, GWENDOLYN. Beside them, your mother\u2019s face is scratched away.');
+      } else {
+        narrate(`Fitted a portrait piece into the frame (${scraps.length}/4).`);
+      }
+      return;
+    }
+    if (scraps.length === 4) {
+      Modal.open('Restored Family Portrait', `
+        <div class="puzzle-box">
+          <p class="puzzle-desc">Painted in 1974. Four siblings stand stiffly in order from left to right:</p>
+          <p class="puzzle-desc" style="color:var(--amber-bright); font-size:1.05rem; letter-spacing:0.08em;">
+            <strong>E</strong>DMUND &bull; <strong>C</strong>ECILIA &bull; <strong>A</strong>LISTAIR &bull; <strong>G</strong>WENDOLYN
+          </p>
+          <p class="puzzle-desc">A fifth figure beside Gwendolyn\u2014your mother, Eleanor\u2014has been violently scratched out with a knife.</p>
+        </div>
+      `);
+    } else {
+      narrate(`The gilded frame is missing ${4 - scraps.length} torn canvas piece(s). Find them around the Drawing Room and bring them one by one.`);
+    }
+    return;
+  }
+
+  if (hotspotId === 'grand_piano') {
+    openPianoModal();
+    return;
+  }
+
+  // 3. SCULLERY
+  if (hotspotId === 'pantry_letter') {
+    AudioEngine.playPaperRustle();
+    addNote('pantry_date', 'Threatening Postmark & Crow Seal', 'Pinned letter postmarked 14 SEP 1978, sealed with a black CROW.');
+    Modal.open('Threatening Letter (Pantry Door)', `
+      <div class="letter-sheet">
+        <div class="letter-tag">Postmark: 14 SEP 1978 &bull; Wax Seal: Black Crow</div>
+        <div class="letter-fragment-block">
+          &ldquo;Speak a word in Harrogate about the 1974 ledger, Eleanor, and little Wren will vanish before sundown. Ashworth Manor keeps its own. Burn your papers and keep silent.&rdquo;
+        </div>
+        <p style="font-style:italic; font-size:0.88rem;">A black crow is pressed sharply into the cold red wax.</p>
+      </div>
+    `, true);
+    return;
+  }
+
+  if (hotspotId === 'wage_slips') {
+    AudioEngine.playPaperRustle();
+    addNote('wage_slips', 'Hartley Wage Slips', 'Dated 14 / 09 / 1978 \u2014 fourteen days into the ninth month (1409).');
+    Modal.open('Housekeeper\u2019s Wage Slips', `
+      <div class="letter-sheet">
+        <div class="letter-tag">Staff Record \u2022 Mrs. Sarah Hartley</div>
+        <div class="letter-fragment-block">
+          <strong>Date Paid:</strong> 14 / 09 / 1978<br>
+          <strong>Sum:</strong> Twelve pounds, eight shillings<br>
+          <strong>Note in Margaret\u2019s hand:</strong> &ldquo;Paid on the morning the crow letter arrived. Day 14, Month 09.&rdquo;
+        </div>
+      </div>
+    `, true);
+    return;
+  }
+
+  if (hotspotId === 'scullery_ledger') {
+    if (GameState.puzzles.scullery.solved) {
+      if (!GameState.fragmentsRestored.includes(3)) openJigsawModal(3);
+      else narrate('The heavy ledger lies open; you already retrieved Fragment III and Margaret\u2019s bedroom key.');
+    } else {
+      openLedgerModal();
+    }
+    return;
+  }
+
+  // 4. LADY MARGARET'S BEDROOM
+  if (hotspotId === 'music_box') {
+    openMusicBoxModal();
+    return;
+  }
+
+  if (hotspotId === 'silver_locket') {
+    if (GameState.puzzles.bedroom.solved) {
+      if (!GameState.fragmentsRestored.includes(4)) openJigsawModal(4);
+      else narrate('The silver locket lies open, cradling the tiny photograph of Eleanor holding baby Wren.');
+    } else {
+      openLocketModal();
+    }
+    return;
+  }
+
+  if (hotspotId === 'margaret_portrait') {
+    if (GameState.puzzles.bedroom.secretPanelOpen) {
+      openFinalPageModal();
+      return;
+    }
+    const count = GameState.keepsakes.length;
+    if (count < 5) {
+      Modal.open('Lady Margaret\u2019s Portrait', `
+        <div class="puzzle-box">
+          <p class="puzzle-desc">Lady Margaret\u2019s dark eyes seem calm and deliberate. Along the gilt edge of the frame, you feel five tiny velvet-lined recesses\u2014each waiting for a memory of this house.</p>
+          <p class="puzzle-desc" style="color:var(--amber-bright);">Keepsakes gathered across the manor: <strong>${count} / 5</strong>.</p>
+        </div>
+      `);
+    } else {
+      GameState.puzzles.bedroom.secretPanelOpen = true;
+      GameState.finalPageFound = true;
+      AudioEngine.playUnlockChime();
+      addNote('final_page', 'Secret Panel \u2014 The Final Page', 'Behind Margaret\u2019s portrait you found the torn Final Page revealing the hopeful third path.');
+      saveGame();
+      renderCurrentScene();
+      openFinalPageModal();
+    }
+    return;
+  }
+
+  // 5. CELLAR
+  if (hotspotId === 'grandfather_clock') {
+    if (GameState.puzzles.cellar.clockSolved) {
+      narrate('The grandfather clock stands at 11:40, its brass latch released.');
+    } else {
+      openClockModal();
+    }
+    return;
+  }
+
+  if (hotspotId === 'cellar_mirror') {
+    if (!GameState.puzzles.cellar.clockSolved) {
+      AudioEngine.playClick(200);
+      narrate('The heavy mirror frame is bolted fast. Perhaps the grandfather clock beside it releases the catch.');
+    } else if (GameState.puzzles.cellar.mirrorSolved) {
+      narrate('The mirror still casts its warm beam onto the opened brick niche.');
+    } else {
+      openMirrorModal();
+    }
+    return;
+  }
+
+  if (hotspotId === 'hidden_niche') {
+    if (GameState.puzzles.cellar.mirrorSolved) {
+      if (!GameState.fragmentsRestored.includes(5)) openJigsawModal(5);
+      else narrate('The brick niche is empty now.');
+      return;
+    }
+    GameState.puzzles.cellar.mirrorSolved = true;
+    AudioEngine.playUnlockChime();
+    narrate('The loose brick slides free! Inside rests Fragment V, proof of the 1974 forgery, and the Attic key.');
+    awardFragment(5, 'attic', 'The Attic');
+    return;
+  }
+
+  // 6. ATTIC
+  if (hotspotId === 'attic_trunk') {
+    if (GameState.puzzles.attic.solved) {
+      if (!GameState.fragmentsRestored.includes(6)) openJigsawModal(6);
+      else narrate('The steamer trunk is open; the genuine Ashworth will rests safely in your coat.');
+    } else {
+      openAtticTrunkModal();
+    }
+    return;
+  }
+
+  if (hotspotId === 'eaves_door') {
+    if (!GameState.fragmentsRestored.includes(6)) {
+      AudioEngine.playClick(210);
+      narrate('The narrow eaves door is latched from the inside. Unlock the steamer trunk and restore Fragment VI first.');
+    } else {
+      openEavesThresholdModal();
+    }
+    return;
+  }
+
+  // KEEPSAKES (Rooms 1-5)
+  if (hotspotId.startsWith('keepsake_')) {
+    const kId = hotspotId.replace('keepsake_', '');
+    if (!GameState.keepsakes.includes(kId)) {
+      GameState.keepsakes.push(kId);
+      const ks = STORY_DATA.keepsakes.find(k => k.id === kId);
+      AudioEngine.playDiscoveryChord();
+      showDiscoveryToast(`Keepsake Gathered (${GameState.keepsakes.length}/5)`, ks.name);
+      addNote(`ks_${kId}`, `Keepsake: ${ks.name}`, ks.desc);
+      if (kId === 'watch') {
+        addNote('watch_time', 'Stopped Watch Time', 'Eleanor\u2019s pocket watch is stopped at 11:40.');
+      }
+      narrate(`Found keepsake (${GameState.keepsakes.length}/5): ${ks.name} \u2014 ${ks.desc}`);
+      saveGame();
+      updateHUD();
+      renderCurrentScene();
+    }
+    return;
+  }
+
+  // OIL CANS (Room refills & respawned emergency tins)
+  if (hotspotId.startsWith('oil_respawn_')) {
+    GameState.respawnedOilRoom = null;
+    refillLamp(55, 'You find the small emergency oil tin Margaret promised and top up your lamp.');
+    return;
+  }
+
+  if (hotspotId.startsWith('oil_')) {
+    if (GameState.lampOil < 92) {
+      GameState.oilCansUsed.push(hotspotId + '_oil');
+      // Normalize exact key used in SVG
+      const map = {
+        oil_conservatory: 'conservatory_oil',
+        oil_scullery: 'scullery_oil',
+        oil_bedroom: 'bedroom_oil',
+        oil_cellar: 'cellar_oil'
+      };
+      if (map[hotspotId] && !GameState.oilCansUsed.includes(map[hotspotId])) {
+        GameState.oilCansUsed.push(map[hotspotId]);
+      }
+      refillLamp(50, 'You pour fresh lamp oil into the brass reservoir.');
+    } else {
+      // Offer carrying a spare oil tin in 1-slot inventory!
+      const map = {
+        oil_conservatory: 'conservatory_oil',
+        oil_scullery: 'scullery_oil',
+        oil_bedroom: 'bedroom_oil',
+        oil_cellar: 'cellar_oil'
+      };
+      const picked = pickUpItem({
+        id: hotspotId,
+        name: 'Spare Oil Tin',
+        icon: '\uD83D\uDEE2\uFE0F',
+        type: 'oil',
+        originRoom: GameState.currentRoom,
+        desc: 'Your lamp is nearly full. Tap Carried Slot anytime to pour this oil in.'
+      });
+      if (picked && map[hotspotId]) {
+        GameState.oilCansUsed.push(map[hotspotId]);
+        saveGame();
+        renderCurrentScene();
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   INDIVIDUAL PUZZLE MODALS
+   ========================================================================== */
+function openPlanterModal() {
+  const slots = GameState.puzzles.conservatory.slots;
+  const labels = { bluebell: 'Bluebell', foxglove: 'Foxglove', heather: 'Heather', daisy: 'Michaelmas Daisy' };
+  const months = ['May', 'June', 'August', 'September'];
+
+  const render = () => {
+    Modal.open('Conservatory Planter Trough', `
+      <div class="puzzle-box">
+        <p class="puzzle-desc">
+          ${GameState.heldItem && GameState.heldItem.type === 'pot'
+            ? `Holding: <strong>${GameState.heldItem.name}</strong>. Tap an empty slot to plant it.`
+            : 'Hands empty. Tap a planted pot to pick it up, or close to fetch a pot from the bench (one at a time).'}
+        </p>
+        <div class="planter-grid">
+          ${slots.map((val, idx) => `
+            <button class="planter-slot ${val ? 'filled' : ''}" data-slot="${idx}">
+              <span style="font-size:0.74rem; color:var(--amber); text-transform:uppercase; letter-spacing:0.1em;">${months[idx]}</span>
+              <span style="font-size:0.9rem; color:var(--parchment);">${val ? labels[val] : 'Empty Slot'}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `);
+
+    Modal.body().querySelectorAll('.planter-slot').forEach(btn => {
+      btn.onclick = () => {
+        if (GameState.puzzles.conservatory.solved) return;
+        const idx = Number(btn.dataset.slot);
+        const existing = slots[idx];
+
+        if (GameState.heldItem && GameState.heldItem.type === 'pot') {
+          if (!existing) {
+            slots[idx] = GameState.heldItem.id;
+            GameState.heldItem = null;
+            AudioEngine.playClick(430);
+          } else {
+            // Swap!
+            const temp = existing;
+            slots[idx] = GameState.heldItem.id;
+            GameState.heldItem = {
+              id: temp,
+              name: labels[temp] + ' Pot',
+              icon: '\uD83E\uDEB4',
+              type: 'pot',
+              originRoom: 'conservatory',
+              desc: 'A heavy terracotta pot.'
+            };
+            AudioEngine.playClick(390);
+          }
+        } else if (existing && !GameState.heldItem) {
+          slots[idx] = null;
+          GameState.heldItem = {
+            id: existing,
+            name: labels[existing] + ' Pot',
+            icon: '\uD83E\uDEB4',
+            type: 'pot',
+            originRoom: 'conservatory',
+            desc: 'A heavy terracotta pot.'
+          };
+          AudioEngine.playClick(350);
+        } else {
+          AudioEngine.playClick(200);
+          return;
+        }
+
+        saveGame();
+        updateHUD();
+        renderCurrentScene();
+
+        if (slots.every(Boolean)) {
+          const correct = slots[0] === 'bluebell' && slots[1] === 'foxglove' && slots[2] === 'heather' && slots[3] === 'daisy';
+          if (correct) {
+            GameState.puzzles.conservatory.solved = true;
+            AudioEngine.playUnlockChime();
+            Modal.close();
+            narrate('With a soft metallic clunk, the brass drawer springs open! Inside lie Fragment I and the Drawing Room key.');
+            awardFragment(1, 'drawing', 'The Drawing Room');
+            return;
+          } else {
+            narrate('All four pots are placed, yet the brass drawer stays shut. Check their blooming months in the Herbarium.');
+          }
+        }
+        render();
+      };
+    });
+  };
+  render();
+}
+
+function openPianoModal() {
+  const whiteKeys = [
+    { note: 'C', freq: 261.63 },
+    { note: 'D', freq: 293.66 },
+    { note: 'E', freq: 329.63 },
+    { note: 'F', freq: 349.23 },
+    { note: 'G', freq: 392.00 },
+    { note: 'A', freq: 440.00 },
+    { note: 'B', freq: 493.88 },
+    { note: 'C5', freq: 523.25 }
+  ];
+  const blackKeys = [
+    { note: 'C#', freq: 277.18, left: '12.5%' },
+    { note: 'D#', freq: 311.13, left: '25%' },
+    { note: 'F#', freq: 369.99, left: '50%' },
+    { note: 'G#', freq: 415.30, left: '62.5%' },
+    { note: 'A#', freq: 466.16, left: '75%' }
+  ];
+  let history = [];
+
+  Modal.open('Broadwood Grand Piano', `
+    <div class="puzzle-box">
+      <p class="puzzle-desc">The yellowed ivory keys still hold their tune. Strike four keys in sequence.</p>
+      <div class="piano-frame">
+        <div class="piano-keys">
+          ${whiteKeys.map(k => `<button class="piano-white" data-note="${k.note}" data-freq="${k.freq}">${k.note === 'C5' ? 'C' : k.note}</button>`).join('')}
+          <div class="piano-black-layer">
+            ${blackKeys.map(k => `<button class="piano-black" style="left:${k.left}" data-note="${k.note}" data-freq="${k.freq}"></button>`).join('')}
+          </div>
+        </div>
+        <div class="note-sequence-dots" id="piano-seq">Recent notes: &mdash;</div>
+      </div>
+    </div>
+  `);
+
+  const seqEl = document.getElementById('piano-seq');
+  Modal.body().querySelectorAll('.piano-white, .piano-black').forEach(btn => {
+    btn.onclick = () => {
+      const note = btn.dataset.note;
+      const freq = Number(btn.dataset.freq);
+      AudioEngine.playPianoNote(freq, note.replace('5', ''));
+      btn.classList.add('pressed');
+      setTimeout(() => btn.classList.remove('pressed'), 160);
+
+      if (GameState.puzzles.drawing.pianoSolved) return;
+      const norm = note === 'C5' ? 'C' : note;
+      history.push(norm);
+      if (history.length > 4) history.shift();
+      seqEl.textContent = 'Recent notes: ' + history.join(' \u2013 ');
+
+      if (history.join('') === 'ECAG') {
+        GameState.puzzles.drawing.pianoSolved = true;
+        setTimeout(() => {
+          AudioEngine.playUnlockChime();
+          Modal.close();
+          narrate('As G rings out, a concealed compartment inside the piano lid pops open! Inside lie Fragment II and the Scullery key.');
+          awardFragment(2, 'scullery', 'The Scullery');
+        }, 420);
+      }
+    };
+  });
+}
+
+function openLedgerModal() {
+  const d = GameState.puzzles.scullery.dial;
+  const render = () => {
+    Modal.open('Locked Estate Ledger (4-Digit Clasp)', `
+      <div class="puzzle-box">
+        <p class="puzzle-desc">Turn the four brass wheels to match the date connecting the pantry threat and the wage slips.</p>
+        <div class="dials-row">
+          ${d.map((val, i) => `
+            <div class="dial-unit">
+              <button class="dial-step-btn" data-dir="1" data-idx="${i}">&#9650;</button>
+              <div class="dial-value">${val}</div>
+              <button class="dial-step-btn" data-dir="-1" data-idx="${i}">&#9660;</button>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex; justify-content:center; margin-top:6px;">
+          <button class="gothic-btn" id="btn-ledger-try">Turn Brass Clasp</button>
+        </div>
+      </div>
+    `);
+    Modal.body().querySelectorAll('.dial-step-btn').forEach(b => {
+      b.onclick = () => {
+        const i = Number(b.dataset.idx);
+        const dir = Number(b.dataset.dir);
+        d[i] = (d[i] + dir + 10) % 10;
+        AudioEngine.playClick(460);
+        saveGame();
+        render();
+      };
+    });
+    document.getElementById('btn-ledger-try').onclick = () => {
+      if (d.join('') === '1409') {
+        GameState.puzzles.scullery.solved = true;
+        AudioEngine.playUnlockChime();
+        Modal.close();
+        narrate('The brass clasp snaps open! Inside the ledger rest Fragment III and the key to Lady Margaret\u2019s bedroom.');
+        awardFragment(3, 'bedroom', 'Lady Margaret\u2019s Bedroom');
+      } else {
+        AudioEngine.playClick(190);
+        narrate('The clasp holds fast. Check the day and month on the pantry postmark and wage slips.');
+      }
+    };
+  };
+  render();
+}
+
+function openMusicBoxModal() {
+  // Notes ranked 1=lowest to 4=highest: 3 - 1 - 4 - 2
+  const pitches = {
+    1: { freq: 261.63, label: '1 (Lowest)' },
+    2: { freq: 329.63, label: '2' },
+    3: { freq: 392.00, label: '3' },
+    4: { freq: 523.25, label: '4 (Highest)' }
+  };
+  const sequence = [3, 1, 4, 2];
+  let playing = false;
+
+  Modal.open('Silver Music Box', `
+    <div class="puzzle-box">
+      <p class="puzzle-desc">Four delicate steel teeth chime in turn when you wind the key. Listen to their heights from lowest (1) to highest (4).</p>
+      <div class="musicbox-stage">
+        <div class="pitch-pillar" data-rank="1" style="height:26px;">1</div>
+        <div class="pitch-pillar" data-rank="2" style="height:44px;">2</div>
+        <div class="pitch-pillar" data-rank="3" style="height:64px;">3</div>
+        <div class="pitch-pillar" data-rank="4" style="height:84px;">4</div>
+      </div>
+      <div style="display:flex; justify-content:center; gap:10px;">
+        <button class="gothic-btn" id="btn-play-musicbox">Wind &amp; Play Tune</button>
+      </div>
+    </div>
+  `);
+
+  const playTune = () => {
+    if (playing) return;
+    playing = true;
+    GameState.puzzles.bedroom.musicHeard = true;
+    addNote('musicbox', 'Music Box Melody', 'Four notes ranked lowest (1) to highest (4): 3 \u2013 1 \u2013 4 \u2013 2.');
+    saveGame();
+
+    sequence.forEach((rank, idx) => {
+      setTimeout(() => {
+        AudioEngine.playMusicBoxNote(pitches[rank].freq, 0);
+        const pillar = Modal.body().querySelector(`.pitch-pillar[data-rank="${rank}"]`);
+        if (pillar) {
+          pillar.classList.add('ringing');
+          setTimeout(() => pillar.classList.remove('ringing'), 460);
+        }
+        if (idx === sequence.length - 1) {
+          setTimeout(() => { playing = false; }, 500);
+        }
+      }, idx * 580);
+    });
+    AudioEngine.emitSubtitle('[Music box chimes: Pitch 3 \u2014 Pitch 1 \u2014 Pitch 4 \u2014 Pitch 2]', 3400);
+  };
+
+  document.getElementById('btn-play-musicbox').onclick = playTune;
+  playTune();
+}
+
+function openLocketModal() {
+  const d = GameState.puzzles.bedroom.dial;
+  const render = () => {
+    Modal.open('Lady Margaret\u2019s Silver Locket', `
+      <div class="puzzle-box">
+        <p class="puzzle-desc">Four tiny numbered tumblers guard the locket\u2019s clasp. Match the melody of the silver music box (1 = lowest, 4 = highest).</p>
+        <div class="dials-row">
+          ${d.map((val, i) => `
+            <div class="dial-unit">
+              <button class="dial-step-btn" data-dir="1" data-idx="${i}">&#9650;</button>
+              <div class="dial-value">${val}</div>
+              <button class="dial-step-btn" data-dir="-1" data-idx="${i}">&#9660;</button>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex; justify-content:center; margin-top:6px;">
+          <button class="gothic-btn" id="btn-locket-try">Unclasp Locket</button>
+        </div>
+      </div>
+    `);
+    Modal.body().querySelectorAll('.dial-step-btn').forEach(b => {
+      b.onclick = () => {
+        const i = Number(b.dataset.idx);
+        const dir = Number(b.dataset.dir);
+        let next = valWrap(d[i] + dir, 1, 4);
+        d[i] = next;
+        AudioEngine.playClick(460);
+        saveGame();
+        render();
+      };
+    });
+    document.getElementById('btn-locket-try').onclick = () => {
+      if (d.join('') === '3142') {
+        GameState.puzzles.bedroom.solved = true;
+        AudioEngine.playUnlockChime();
+        Modal.open('Inside the Silver Locket', `
+          <div class="letter-sheet">
+            <div class="letter-tag">Locket Opened</div>
+            <div class="letter-fragment-block">
+              Inside rests a tiny oval photograph of Eleanor smiling down at you as a baby\u2014tucked alongside a folded slip of paper and the iron <strong>Cellar Key</strong>.
+            </div>
+            <button class="gothic-btn" id="btn-locket-frag">Assemble Fragment IV</button>
+          </div>
+        `, true);
+        document.getElementById('btn-locket-frag').onclick = () => {
+          awardFragment(4, 'cellar', 'The Cellar');
+        };
+      } else {
+        AudioEngine.playClick(190);
+        narrate('The tiny clasp refuses to budge. Listen again to the music box\u2019s four note heights.');
+      }
+    };
+  };
+  render();
+}
+
+function valWrap(n, min, max) {
+  if (n > max) return min;
+  if (n < min) return max;
+  return n;
+}
+
+function openFinalPageModal() {
+  AudioEngine.playPaperRustle();
+  Modal.open(STORY_DATA.finalPage.title, `
+    <div class="letter-sheet">
+      <div class="letter-tag">Hidden Behind Lady Margaret\u2019s Portrait</div>
+      <div class="letter-fragment-block final-page">${STORY_DATA.finalPage.text}</div>
+      <p style="font-style:italic; font-size:0.9rem;">A new possibility awaits you behind the attic eaves.</p>
+    </div>
+  `, true);
+}
+
+function openClockModal() {
+  const c = GameState.puzzles.cellar;
+  const render = () => {
+    const hh = String(c.hour).padStart(2, '0');
+    const mm = String(c.minute).padStart(2, '0');
+    Modal.open('Broken Grandfather Clock', `
+      <div class="clock-ui">
+        <p class="puzzle-desc" style="text-align:center;">The pendulum hangs still, yet the hands turn freely. Set them to the time Eleanor\u2019s watch stopped.</p>
+        <div class="clock-readout">${hh}:${mm}</div>
+        <div class="clock-controls">
+          <button class="gothic-btn secondary" id="btn-hr-minus">-1 Hr</button>
+          <button class="gothic-btn secondary" id="btn-hr-plus">+1 Hr</button>
+          <button class="gothic-btn secondary" id="btn-min-minus">-5 Min</button>
+          <button class="gothic-btn secondary" id="btn-min-plus">+5 Min</button>
+        </div>
+        <button class="gothic-btn" id="btn-clock-set">Strike Weights</button>
+      </div>
+    `);
+    document.getElementById('btn-hr-minus').onclick = () => { c.hour = valWrap(c.hour - 1, 1, 12); AudioEngine.playClick(380); renderCurrentScene(); render(); };
+    document.getElementById('btn-hr-plus').onclick = () => { c.hour = valWrap(c.hour + 1, 1, 12); AudioEngine.playClick(420); renderCurrentScene(); render(); };
+    document.getElementById('btn-min-minus').onclick = () => { c.minute = (c.minute - 5 + 60) % 60; AudioEngine.playClick(380); renderCurrentScene(); render(); };
+    document.getElementById('btn-min-plus').onclick = () => { c.minute = (c.minute + 5) % 60; AudioEngine.playClick(420); renderCurrentScene(); render(); };
+    document.getElementById('btn-clock-set').onclick = () => {
+      if (c.hour === 11 && c.minute === 40) {
+        c.clockSolved = true;
+        AudioEngine.playClockChime();
+        saveGame();
+        Modal.close();
+        renderCurrentScene();
+        narrate('At 11:40 the grandfather clock chimes! A hidden latch releases, swinging the large mirror frame ajar.');
+      } else {
+        AudioEngine.playClick(190);
+        narrate('The weights shudder, then fall silent. Check your Notes for the time on Eleanor\u2019s pocket watch.');
+      }
+    };
+  };
+  render();
+}
+
+function openMirrorModal() {
+  const c = GameState.puzzles.cellar;
+  const onTarget = c.mirrorAngle >= 115 && c.mirrorAngle <= 129;
+  Modal.open('Tilted Cellar Mirror', `
+    <div class="mirror-slider-wrap">
+      <p class="puzzle-desc" style="text-align:center;">Rotate the mirror so your lamp\u2019s amber beam sweeps across the bricked wall opposite.</p>
+      <input type="range" min="45" max="160" value="${c.mirrorAngle}" id="mirror-range">
+      <div id="mirror-status" style="color:${onTarget ? 'var(--amber-bright)' : 'var(--mist-silver)'}; font-size:0.95rem;">
+        Mirror Angle: <strong>${c.mirrorAngle}&deg;</strong>
+        ${onTarget ? ' \u2014 A pale outline glows on the bricked wall!' : ''}
+      </div>
+      <button class="gothic-btn" id="btn-inspect-niche" style="display:${onTarget ? 'inline-block' : 'none'};">Open Illuminated Niche</button>
+    </div>
+  `);
+  const slider = document.getElementById('mirror-range');
+  const statusDiv = document.getElementById('mirror-status');
+  const openBtn = document.getElementById('btn-inspect-niche');
+  slider.oninput = () => {
+    c.mirrorAngle = Number(slider.value);
+    saveGame();
+    renderCurrentScene();
+    const nowHit = c.mirrorAngle >= 115 && c.mirrorAngle <= 129;
+    statusDiv.style.color = nowHit ? 'var(--amber-bright)' : 'var(--mist-silver)';
+    statusDiv.innerHTML = `Mirror Angle: <strong>${c.mirrorAngle}&deg;</strong>${nowHit ? ' \u2014 A pale outline glows on the bricked wall!' : ''}`;
+    openBtn.style.display = nowHit ? 'inline-block' : 'none';
+  };
+  openBtn.onclick = () => {
+    Modal.close();
+    handleHotspot('hidden_niche');
+  };
+}
+
+function openAtticTrunkModal() {
+  const symbols = [
+    { id: 'FOXGLOVE', icon: '\uD83C\uDF3A', label: 'Foxglove' },
+    { id: 'CROW', icon: '\uD83D\uDC26\u200D\u2B1B', label: 'Crow' },
+    { id: 'MOON', icon: '\uD83C\uDF19', label: 'Moon' },
+    { id: 'KEY', icon: '\uD83D\uDDDD\uFE0F', label: 'Key' },
+    { id: 'WATCH', icon: '\u231A', label: 'Watch' },
+    { id: 'ROSE', icon: '\uD83C\uDF39', label: 'Rose' }
+  ];
+  const d = GameState.puzzles.attic.dials;
+
+  const render = () => {
+    Modal.open('Iron-Bound Steamer Trunk', `
+      <div class="puzzle-box">
+        <p class="puzzle-desc">Three brass symbol dials seal the trunk. Set them in the exact order those symbols appeared in Eleanor\u2019s letter.</p>
+        <div class="dials-row">
+          ${d.map((sIdx, i) => `
+            <div class="dial-unit wide">
+              <button class="dial-step-btn" data-dir="1" data-idx="${i}">&#9650;</button>
+              <div class="dial-value">
+                <span style="font-size:1.35rem;">${symbols[sIdx].icon}</span>
+                <span style="font-size:0.82rem; margin-top:2px;">${symbols[sIdx].label}</span>
+              </div>
+              <button class="dial-step-btn" data-dir="-1" data-idx="${i}">&#9660;</button>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex; justify-content:center; margin-top:6px;">
+          <button class="gothic-btn" id="btn-trunk-open">Unlatch Trunk</button>
+        </div>
+      </div>
+    `);
+    Modal.body().querySelectorAll('.dial-step-btn').forEach(b => {
+      b.onclick = () => {
+        const i = Number(b.dataset.idx);
+        const dir = Number(b.dataset.dir);
+        d[i] = (d[i] + dir + symbols.length) % symbols.length;
+        AudioEngine.playClick(450);
+        saveGame();
+        render();
+      };
+    });
+    document.getElementById('btn-trunk-open').onclick = () => {
+      const code = d.map(idx => symbols[idx].id).join('-');
+      if (code === 'FOXGLOVE-CROW-MOON') {
+        GameState.puzzles.attic.solved = true;
+        AudioEngine.playUnlockChime();
+        Modal.open('Inside the Steamer Trunk', `
+          <div class="letter-sheet">
+            <div class="letter-tag">The True Ashworth Will</div>
+            <div class="letter-fragment-block">
+              Wrapped in oilcloth lies your grandfather\u2019s genuine 1974 will\u2014witnessed and stamped with the crimson seal you found in the cellar\u2014leaving Ashworth Manor to the Hartley family. Beneath it rests the final torn page of your mother\u2019s letter.
+            </div>
+            <button class="gothic-btn" id="btn-trunk-frag">Assemble Fragment VI</button>
+          </div>
+        `, true);
+        document.getElementById('btn-trunk-frag').onclick = () => {
+          awardFragment(6, null, null);
+        };
+      } else {
+        AudioEngine.playClick(190);
+        narrate('The iron hasps refuse to lift. Check the order of the three symbols in your Letter fragments.');
+      }
+    };
+  };
+  render();
+}
+
+function openEavesThresholdModal() {
+  const keepsakeWarn = !GameState.finalPageFound
+    ? `<p class="puzzle-desc" style="color:var(--amber); font-style:italic;">You feel a quiet tug\u2014perhaps there is still something hidden in Lady Margaret\u2019s room if you gathered all five keepsakes (${GameState.keepsakes.length}/5 found). You may turn back to search, or step through now.</p>`
+    : `<p class="puzzle-desc" style="color:var(--amber-bright);">You hold the real will, your mother\u2019s complete letter, and the torn Final Page. All paths stand open.</p>`;
+
+  Modal.open('Behind the Attic Eaves', `
+    <div class="puzzle-box">
+      <p class="puzzle-desc">Beyond this narrow door, light glows softly under the timber rafters. Someone inside hears your footsteps pause.</p>
+      ${keepsakeWarn}
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+        <button class="gothic-btn secondary" id="btn-eaves-wait">Keep Exploring</button>
+        <button class="gothic-btn" id="btn-eaves-enter">Open the Eaves Door</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('btn-eaves-wait').onclick = () => Modal.close();
+  document.getElementById('btn-eaves-enter').onclick = () => {
+    Modal.close();
+    showFinalChoiceScreen();
+  };
+}
+
+/* ==========================================================================
+   SECTION 6: LETTER, WALKMAN TAPES, NOTEBOOK, PAUSE & ENDINGS
+   ========================================================================== */
+function openLetterModal() {
+  // Check if any earned fragment still needs jigsaw assembly
+  const pending = GameState.fragmentsEarned.find(id => !GameState.fragmentsRestored.includes(id));
+  if (pending) {
+    openJigsawModal(pending);
+    return;
+  }
+
+  AudioEngine.playPaperRustle();
+  const blocks = STORY_DATA.fragments.map(f => {
+    const got = GameState.fragmentsRestored.includes(f.id);
+    if (got) {
+      return `
+        <div class="letter-fragment-block">
+          <div class="letter-tag">${f.title}</div>
+          <div>${f.fullText}</div>
+        </div>
+      `;
+    }
+    return `
+      <div class="letter-fragment-block missing">
+        <div class="letter-tag">${f.title}</div>
+        <div>[Torn page missing \u2014 search the manor to restore this fragment.]</div>
+      </div>
+    `;
+  }).join('');
+
+  const finalHtml = GameState.finalPageFound ? `
+    <div class="letter-fragment-block final-page">
+      <div class="letter-tag">${STORY_DATA.finalPage.title}</div>
+      <div>${STORY_DATA.finalPage.text}</div>
+    </div>
+  ` : '';
+
+  Modal.open('Eleanor\u2019s Letter (1978)', `
+    <div class="letter-sheet">
+      <div class="letter-salutation">${STORY_DATA.letterHeader}</div>
+      ${blocks}
+      ${finalHtml}
+    </div>
+  `, true);
+}
+
+function openWalkmanModal() {
+  const tape = STORY_DATA.tapes[GameState.currentRoom];
+  let currentTrack = 'lore';
+
+  const playTrack = (kind) => {
+    currentTrack = kind;
+    AudioEngine.playCassetteHiss();
+    const textEl = document.getElementById('tape-transcript');
+    const spoolL = document.getElementById('spool-l');
+    const spoolR = document.getElementById('spool-r');
+    if (textEl) textEl.textContent = tape[kind];
+    if (spoolL && spoolR) {
+      spoolL.classList.add('spinning');
+      spoolR.classList.add('spinning');
+      setTimeout(() => {
+        spoolL.classList.remove('spinning');
+        spoolR.classList.remove('spinning');
+      }, 2400);
+    }
+  };
+
+  Modal.open('Lady Margaret\u2019s Walkman', `
+    <div class="walkman-box">
+      <div class="cassette-window">
+        <div class="spool" id="spool-l"></div>
+        <div style="text-align:center;">
+          <div style="font-size:0.74rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--amber);">Cassette Tape</div>
+          <div style="font-size:0.95rem; color:var(--parchment);">${tape.title}</div>
+        </div>
+        <div class="spool" id="spool-r"></div>
+      </div>
+      <div class="tape-transcript" id="tape-transcript">${tape.lore}</div>
+      <div class="tape-btn-row">
+        <button class="gothic-btn secondary" id="btn-tape-lore">Play Memory</button>
+        <button class="gothic-btn secondary" id="btn-tape-h1">Hint I</button>
+        <button class="gothic-btn" id="btn-tape-h2">Hint II</button>
+      </div>
+    </div>
+  `);
+
+  document.getElementById('btn-tape-lore').onclick = () => playTrack('lore');
+  document.getElementById('btn-tape-h1').onclick = () => playTrack('hint1');
+  document.getElementById('btn-tape-h2').onclick = () => playTrack('hint2');
+  AudioEngine.playCassetteHiss();
+}
+
+function openNotebookModal() {
+  const badge = document.getElementById('notes-badge');
+  if (badge) badge.style.display = 'none';
+  AudioEngine.playPaperRustle();
+
+  const render = (tab = 'notes') => {
+    const notesHtml = GameState.notebook.map(n => `
+      <div class="notebook-entry">
+        <div class="letter-tag">${n.title}</div>
+        <div style="font-size:0.92rem;">${n.text}</div>
+      </div>
+    `).join('');
+
+    const keepsakesHtml = `
+      <div class="keepsake-grid">
+        ${STORY_DATA.keepsakes.map(ks => {
+          const found = GameState.keepsakes.includes(ks.id);
+          return `
+            <div class="keepsake-card ${found ? '' : 'locked'}">
+              <div style="font-size:1.25rem;">${found ? ks.icon : '?'}</div>
+              <div style="font-weight:bold; margin:4px 0;">${found ? ks.name : 'Undiscovered Keepsake'}</div>
+              <div style="font-size:0.84rem;">${found ? ks.desc : 'Search every room carefully.'}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    Modal.open('Wren\u2019s Notebook & Keepsakes', `
+      <div class="notebook-tabs">
+        <button class="gothic-btn ${tab === 'notes' ? '' : 'secondary'}" id="tab-notes" style="min-height:40px; padding:6px 14px; font-size:0.82rem;">Clues (${GameState.notebook.length})</button>
+        <button class="gothic-btn ${tab === 'keepsakes' ? '' : 'secondary'}" id="tab-ks" style="min-height:40px; padding:6px 14px; font-size:0.82rem;">Keepsakes (${GameState.keepsakes.length}/5)</button>
+      </div>
+      <div>${tab === 'notes' ? notesHtml : keepsakesHtml}</div>
+    `, true);
+
+    document.getElementById('tab-notes').onclick = () => render('notes');
+    document.getElementById('tab-ks').onclick = () => render('keepsakes');
+  };
+  render('notes');
+}
+
+function openGuideModal() {
+  AudioEngine.playPaperRustle();
+  Modal.open('How to Play \u2014 Ashworth Manor', `
+    <div class="puzzle-box">
+      <p class="puzzle-desc" style="color:var(--parchment); font-style:italic;">
+        Explore six rooms of Ashworth Manor, solve quiet puzzles to restore all six torn fragments of your mother\u2019s 1978 letter, and uncover what happened the night she vanished.
+      </p>
+      <div class="notebook-entry" style="border-color:rgba(212,155,75,0.25);">
+        <div class="letter-tag" style="color:var(--amber);">1. Tap Glowing Details</div>
+        <div style="font-size:0.92rem;">Objects with a faint golden dashed outline are interactive. Tap or click them to inspect clues, pick up items, or open puzzles.</div>
+      </div>
+      <div class="notebook-entry" style="border-color:rgba(212,155,75,0.25);">
+        <div class="letter-tag" style="color:var(--amber);">2. Carry Only One Item</div>
+        <div style="font-size:0.92rem;">Your <strong>Carried (1 Slot)</strong> pocket holds one puzzle item at a time. Tap the slot anytime to inspect or return an item where you found it.</div>
+      </div>
+      <div class="notebook-entry" style="border-color:rgba(212,155,75,0.25);">
+        <div class="letter-tag" style="color:var(--amber);">3. Letter, Notes &amp; Tapes</div>
+        <div style="font-size:0.92rem;"><strong>Letter</strong> stores restored fragments (drag or tap scraps to fit them). <strong>Notes</strong> auto-saves dates, names, and symbols. Stuck? Open <strong>Tapes</strong> for 2 progressive hints per room.</div>
+      </div>
+      <div class="notebook-entry" style="border-bottom:none;">
+        <div class="letter-tag" style="color:var(--amber);">4. Oil Lamp &amp; Secret Ending</div>
+        <div style="font-size:0.92rem;">Toggle your <strong>Lamp</strong> in dark rooms (Cellar &amp; Attic) and refill with oil cans. Collect all <strong>5 Keepsakes</strong> across Rooms 1\u20135 and check Lady Margaret\u2019s portrait to unlock a hidden third ending.</div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+        <button class="gothic-btn" id="btn-guide-close">Got It</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('btn-guide-close').onclick = () => Modal.close();
+}
+
+function openPauseModal() {
+  const muted = AudioEngine.isMuted();
+  const vol = Math.round(AudioEngine.getVolume() * 100);
+  Modal.open('Manor Journal & Settings', `
+    <div class="puzzle-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <span>Audio Ambience</span>
+        <button class="gothic-btn secondary" id="btn-pause-mute" style="min-height:40px; padding:6px 14px;">${muted ? 'Unmute' : 'Mute'}</button>
+      </div>
+      <label style="display:flex; flex-direction:column; gap:6px; font-size:0.9rem;">
+        Master Volume (<span id="vol-label">${vol}%</span>)
+        <input type="range" min="0" max="100" value="${vol}" id="pause-vol" style="accent-color:var(--amber);">
+      </label>
+      <hr style="border:0; border-top:1px solid rgba(141,150,142,0.25); width:100%;">
+      <button class="gothic-btn secondary" id="btn-pause-guide">How to Play</button>
+      <button class="gothic-btn secondary" id="btn-pause-title">Return to Title Screen</button>
+      <button class="gothic-btn" id="btn-pause-resume">Resume</button>
+    </div>
+  `);
+  document.getElementById('btn-pause-guide').onclick = () => openGuideModal();
+  document.getElementById('btn-pause-mute').onclick = () => {
+    AudioEngine.toggleMute();
+    openPauseModal();
+  };
+  const volRange = document.getElementById('pause-vol');
+  volRange.oninput = () => {
+    AudioEngine.setVolume(Number(volRange.value) / 100);
+    document.getElementById('vol-label').textContent = volRange.value + '%';
+  };
+  document.getElementById('btn-pause-title').onclick = () => {
+    Modal.close();
+    showScreen('title-screen');
+    refreshTitleScreen();
+  };
+  document.getElementById('btn-pause-resume').onclick = () => Modal.close();
+}
+
+/* ==========================================================================
+   FINAL CHOICE & 3 ENDINGS
+   ========================================================================== */
+function showFinalChoiceScreen() {
+  showScreen('ending-screen');
+  const box = document.getElementById('ending-container');
+  const hasTrue = GameState.finalPageFound;
+
+  box.innerHTML = `
+    <div class="title-eyebrow">Behind the Attic Eaves \u2022 1998</div>
+    <h1 class="title-main" style="font-size:clamp(1.6rem,4vw,2.4rem);">The Woman in the Shadows</h1>
+    <div class="ending-prose">
+      Beneath a low timber beam sits a narrow cot, a kettle, and shelves of dog-eared paperbacks. A woman with silver-streaked auburn hair looks up from a small oil stove. When she sees your face\u2014and the torn letter in your hands\u2014her breath breaks.<br><br>
+      &ldquo;Wren,&rdquo; Eleanor whispers, as though testing a word she has only spoken to the rain for twenty years. Beside you rests the genuine 1974 will leaving Ashworth Manor to the Hartleys\u2014and the candle burning steadily on the sill.
+    </div>
+    <div class="choice-cards">
+      <button class="choice-card" id="choice-truth">
+        <div style="color:var(--amber-bright); font-size:1.04rem; margin-bottom:4px;">I. Reveal the Truth</div>
+        <div style="font-size:0.9rem; color:var(--mist-silver);">Take the real will to Harrogate at dawn. Restore the Hartleys\u2019 inheritance and let the Ashworth name fall in public ruin.</div>
+      </button>
+      <button class="choice-card" id="choice-burn">
+        <div style="color:var(--amber-bright); font-size:1.04rem; margin-bottom:4px;">II. Burn It All</div>
+        <div style="font-size:0.9rem; color:var(--mist-silver);">Feed the real will to the flame. Spare the family name, leave Eleanor hidden from the world, and inherit Margaret\u2019s burden.</div>
+      </button>
+      ${hasTrue ? `
+        <button class="choice-card true-path" id="choice-true">
+          <div style="color:#f2c57c; font-size:1.06rem; margin-bottom:4px;">III. Mercy and Reckoning (Margaret &amp; Eleanor\u2019s Plan)</div>
+          <div style="font-size:0.9rem; color:var(--parchment);">Deliver the manor to the Hartleys, while offering Edmund, Cecilia, Alistair, and Gwendolyn signed confession in exchange for mercy.</div>
+        </button>
+      ` : ''}
+    </div>
+  `;
+
+  document.getElementById('choice-truth').onclick = () => triggerEnding('truth');
+  document.getElementById('choice-burn').onclick = () => triggerEnding('burn');
+  if (hasTrue) {
+    document.getElementById('choice-true').onclick = () => triggerEnding('true');
+  }
+}
+
+function triggerEnding(key) {
+  GameState.endingReached = key;
+  saveGame();
+  const box = document.getElementById('ending-container');
+
+  const endings = {
+    truth: {
+      eyebrow: 'Ending I \u2022 Reveal the Truth',
+      title: 'Ashes of an Old Name',
+      prose: `
+        At first light you carry the sealed 1974 parchment down the wet gravel drive. Within a fortnight the courts overturn the forgery. The Hartleys step across the threshold their grandmother earned with thirty years of quiet care, while Edmund, Cecilia, Alistair, and Gwendolyn scatter into scandal and bitter estrangement.<br><br>
+        Eleanor leaves the manor at last, blinking against the Yorkshire drizzle, leaning heavily on your arm. Twenty winters without sunlight have hollowed her voice and made every open room feel too vast. Yet as the iron gates close behind you both, she squeezes your fingers\u2014free at last, whatever ruin remains.
+      `
+    },
+    burn: {
+      eyebrow: 'Ending II \u2022 Burn It All',
+      title: 'The Keeper of the House',
+      prose: `
+        You hold the corner of the genuine will over the candle until amber light eats the crimson wax seal and curls the parchment to black ash. Eleanor closes her eyes and does not try to stop you; she has lived too long behind plaster to believe the world would welcome her back.<br><br>
+        In London, the Ashworths keep their comfort and never ask why the new mistress of the manor keeps the attic stairs locked and carries groceries up after midnight. Years pass. On rainy October evenings you sit in Lady Margaret\u2019s chair with a lavender sachet beside your sleeve, listening to footsteps overhead, guarding the silence that swallowed your mother.
+      `
+    },
+    true: {
+      eyebrow: 'Ending III \u2022 True Ending',
+      title: 'Into the Morning',
+      prose: `
+        Following the torn final page Lady Margaret kept behind her portrait, you summon both the Hartley grandchildren and the four Ashworth siblings to the conservatory at dawn. Faced with the wax seal, the scullery records, and Eleanor standing quietly beside you, none of them can deny what was done in 1978.<br><br>
+        The Hartleys receive the manor with grace; the Ashworths sign a full confession in exchange for quiet restitution rather than prison. Together, you and Eleanor walk out through the cracked glass conservatory into pale gold sunlight breaking over the moor\u2014past the wild foxgloves, twenty years late, with nothing left to hide.
+      `
+    }
+  };
+
+  const e = endings[key];
+  AudioEngine.playUnlockChime();
+  box.innerHTML = `
+    <div class="title-eyebrow">${e.eyebrow}</div>
+    ${key === 'true' ? '<div class="true-badge">True Ending Unlocked</div>' : ''}
+    <h1 class="title-main" style="font-size:clamp(1.7rem,4.5vw,2.6rem);">${e.title}</h1>
+    <div class="ending-art-frame">${renderEndingIllustration(key)}</div>
+    <div class="ending-prose">${e.prose}</div>
+    ${key === 'true' ? `
+      <div class="credits-box">
+        <strong style="color:var(--parchment); letter-spacing:0.12em;">THE LAST LETTER: ASHWORTH MANOR</strong><br>
+        Written &amp; Crafted in Pure HTML5, Inline SVG &amp; Web Audio Synthesis<br>
+        In Memory of Quiet Mysteries &bull; Yorkshire, October 1998<br>
+        Thank you for listening to the rain.
+      </div>
+    ` : ''}
+    <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+      <button class="gothic-btn secondary" id="btn-end-rechoose">Revisit Final Choice</button>
+      <button class="gothic-btn" id="btn-end-title">Return to Title</button>
+    </div>
+  `;
+
+  document.getElementById('btn-end-rechoose').onclick = () => showFinalChoiceScreen();
+  document.getElementById('btn-end-title').onclick = () => {
+    showScreen('title-screen');
+    refreshTitleScreen();
+  };
+}
+
+/* ==========================================================================
+   SECTION 7: SCENE RENDERING, ROOM TRANSITIONS, LAMP TICK & INIT
+   ========================================================================== */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
+}
+
+function goToRoom(roomId) {
+  if (!GameState.unlockedRooms.includes(roomId)) {
+    AudioEngine.playClick(200);
+    narrate('That door is still locked.');
+    return;
+  }
+  if (roomId === GameState.currentRoom) return;
+
+  const curtain = document.getElementById('room-curtain');
+  curtain.classList.add('active');
+  AudioEngine.playFootstepsAndDoor();
+
+  setTimeout(() => {
+    GameState.currentRoom = roomId;
+    const room = SCENES[roomId];
+    AudioEngine.setRoomAmbience(roomId);
+    saveGame();
+    renderCurrentScene();
+    updateHUD();
+
+    if (room.dark && !GameState.lampOn) {
+      narrate(`You step into ${room.name}. Pitch darkness presses close\u2014light your oil lamp to explore.`);
+    } else {
+      narrate(`Entered ${room.name}.`);
+    }
+    setTimeout(() => curtain.classList.remove('active'), 180);
+  }, 320);
+}
+
+function renderCurrentScene() {
+  const room = SCENES[GameState.currentRoom];
+  document.getElementById('hud-room-name').textContent = room.name;
+  document.getElementById('hud-room-sub').textContent = room.subtitle;
+
+  const parallax = document.getElementById('scene-parallax');
+  parallax.innerHTML = room.renderSVG(GameState);
+
+  const tooltip = document.getElementById('hotspot-tooltip');
+  parallax.querySelectorAll('.hotspot').forEach(hs => {
+    const id = hs.dataset.hotspot;
+    hs.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      spawnTapSparkle(ev.clientX, ev.clientY);
+      handleHotspot(id);
+    });
+    hs.addEventListener('pointerenter', () => {
+      const txt = hs.querySelector('text');
+      if (txt && txt.textContent && tooltip) {
+        tooltip.textContent = txt.textContent;
+        tooltip.classList.add('visible');
+      }
+    });
+    hs.addEventListener('pointermove', (ev) => {
+      if (!tooltip) return;
+      const stageRect = document.getElementById('scene-stage').getBoundingClientRect();
+      tooltip.style.left = (ev.clientX - stageRect.left) + 'px';
+      tooltip.style.top = (ev.clientY - stageRect.top) + 'px';
+    });
+    hs.addEventListener('pointerleave', () => {
+      if (tooltip) tooltip.classList.remove('visible');
+    });
+  });
+
+  updateDarknessVeil();
+}
+
+function updateDarknessVeil() {
+  const room = SCENES[GameState.currentRoom];
+  const veil = document.getElementById('darkness-veil');
+  const box = document.getElementById('dark-prompt-box');
+  if (!room.dark) {
+    veil.className = 'darkness-veil';
+    box.classList.remove('active');
+    return;
+  }
+  if (GameState.lampOn && GameState.lampOil > 0) {
+    veil.className = 'darkness-veil lamp-lit';
+    box.classList.remove('active');
+  } else {
+    veil.className = 'darkness-veil pitch-dark';
+    box.classList.add('active');
+    const msg = document.getElementById('dark-prompt-msg');
+    const btn = document.getElementById('btn-quick-lamp');
+    if (GameState.lampOil <= 0) {
+      if (GameState.respawnedOilRoom === GameState.currentRoom) {
+        msg.textContent = 'Your foot nudges a small tin of lamp oil left near the threshold, just as Margaret promised.';
+        btn.style.display = 'inline-block';
+        btn.textContent = 'Take Small Oil Tin & Relight';
+        btn.onclick = () => {
+          GameState.respawnedOilRoom = null;
+          GameState.lampOil = 55;
+          GameState.lampOn = true;
+          AudioEngine.playClick(560);
+          narrate('You refill the lamp from the small emergency tin and strike a fresh light.');
+          saveGame();
+          updateHUD();
+          renderCurrentScene();
+        };
+      } else {
+        msg.textContent = 'Your lamp oil has run dry. Step back to the previous room to find the small oil tin Margaret left for you.';
+        btn.style.display = 'none';
+      }
+    } else {
+      msg.textContent = 'Pitch darkness swallows the stone walls. Light your oil lamp to see.';
+      btn.style.display = 'inline-block';
+      btn.textContent = 'Light Oil Lamp';
+      btn.onclick = () => { AudioEngine.ensureContext(); toggleLamp(); };
+    }
+  }
+}
+
+function updateHUD() {
+  // 1-Slot Held Item
+  const slotBtn = document.getElementById('btn-item-slot');
+  const iconEl = document.getElementById('item-slot-icon');
+  const nameEl = document.getElementById('item-slot-name');
+  if (GameState.heldItem) {
+    slotBtn.classList.add('has-item');
+    iconEl.textContent = GameState.heldItem.icon;
+    nameEl.textContent = GameState.heldItem.name;
+  } else {
+    slotBtn.classList.remove('has-item');
+    iconEl.textContent = '\u2014';
+    nameEl.textContent = 'Hands Empty';
+  }
+
+  // Oil Lamp Gauge
+  const lampBtn = document.getElementById('btn-lamp');
+  const pct = Math.max(0, Math.round(GameState.lampOil));
+  document.getElementById('lamp-pct').textContent = pct + '%';
+  document.getElementById('lamp-gauge-fill').style.width = pct + '%';
+  lampBtn.classList.toggle('lit', GameState.lampOn && pct > 0);
+  lampBtn.classList.toggle('low', pct <= 20);
+
+  // Pending jigsaw badge on Letter button & Progress Pill
+  const pending = GameState.fragmentsEarned.some(id => !GameState.fragmentsRestored.includes(id));
+  document.getElementById('letter-badge').style.display = pending ? 'block' : 'none';
+  document.getElementById('btn-letter').classList.toggle('highlight', pending);
+  const prog = document.getElementById('progress-pill');
+  if (prog) {
+    prog.innerHTML = `Truth ${GameState.fragmentsRestored.length}/6 &bull; &#9733; ${GameState.keepsakes.length}/5`;
+  }
+
+  // Room Nav Bar
+  const nav = document.getElementById('room-nav');
+  nav.innerHTML = ROOM_ORDER.map((rId, idx) => {
+    const r = SCENES[rId];
+    const unlocked = GameState.unlockedRooms.includes(rId);
+    const current = GameState.currentRoom === rId;
+    return `
+      <button class="room-tab ${current ? 'current' : ''} ${unlocked ? '' : 'locked'}" data-room="${rId}" ${unlocked ? '' : 'title="Locked"'}>
+        <span>${unlocked ? (idx + 1) + '.' : '\uD83D\uDD12'}</span>
+        <span>${r.shortName}</span>
+      </button>
+    `;
+  }).join('');
+  nav.querySelectorAll('.room-tab').forEach(btn => {
+    btn.onclick = () => goToRoom(btn.dataset.room);
+  });
+}
+
+/* Oil Drain Ticker (Drains ONLY when lamp is ON in Dark Rooms & not reading) */
+setInterval(() => {
+  const gameActive = document.getElementById('game-screen').classList.contains('active');
+  if (!gameActive || Modal.isOpen()) return;
+  const room = SCENES[GameState.currentRoom];
+  if (room && room.dark && GameState.lampOn && GameState.lampOil > 0) {
+    GameState.lampOil = Math.max(0, GameState.lampOil - 0.65);
+    if (GameState.lampOil === 0) {
+      GameState.lampOn = false;
+      const prevRoom = GameState.currentRoom === 'attic' ? 'cellar' : 'bedroom';
+      GameState.respawnedOilRoom = prevRoom;
+      AudioEngine.playCassetteHiss();
+      narrate(`Your lamp flickers out. Margaret\u2019s tape whispers gently: \u201cDon\u2019t fret, Wren\u2014look in ${SCENES[prevRoom].shortName}; I kept a small oil tin there.\u201d`);
+      updateDarknessVeil();
+    }
+    saveGame();
+    updateHUD();
+  }
+}, 1000);
+
+/* Atmospheric Rain Streaks & Subtle Parallax */
+function initAtmosphere() {
+  const rain = document.getElementById('rain-layer');
+  for (let i = 0; i < 42; i++) {
+    const d = document.createElement('div');
+    d.className = 'rain-streak';
+    d.style.left = (Math.random() * 105) + '%';
+    d.style.animationDuration = (0.7 + Math.random() * 0.65) + 's';
+    d.style.animationDelay = (-Math.random() * 2) + 's';
+    d.style.opacity = (0.22 + Math.random() * 0.5).toFixed(2);
+    rain.appendChild(d);
+  }
+
+  const motes = document.getElementById('motes-layer');
+  if (motes) {
+    for (let i = 0; i < 24; i++) {
+      const m = document.createElement('div');
+      m.className = 'dust-mote';
+      const sz = (2 + Math.random() * 3.5).toFixed(1);
+      m.style.width = sz + 'px';
+      m.style.height = sz + 'px';
+      m.style.left = (Math.random() * 100) + '%';
+      m.style.top = (15 + Math.random() * 80) + '%';
+      m.style.animationDuration = (7 + Math.random() * 8) + 's';
+      m.style.animationDelay = (-Math.random() * 10) + 's';
+      motes.appendChild(m);
+    }
+  }
+
+  const stage = document.getElementById('scene-stage');
+  const parallax = document.getElementById('scene-parallax');
+  const veil = document.getElementById('darkness-veil');
+  stage.addEventListener('pointermove', (ev) => {
+    const rect = stage.getBoundingClientRect();
+    const nx = (ev.clientX - rect.left) / rect.width - 0.5;
+    const ny = (ev.clientY - rect.top) / rect.height - 0.5;
+    parallax.style.transform = `translate3d(${-nx * 14}px, ${-ny * 9}px, 0)`;
+    veil.style.setProperty('--lamp-x', ((nx + 0.5) * 100).toFixed(1) + '%');
+    veil.style.setProperty('--lamp-y', ((ny + 0.5) * 100).toFixed(1) + '%');
+  });
+}
+
+function playIntroSequence() {
+  showScreen('intro-screen');
+  let idx = 0;
+  const labelEl = document.getElementById('intro-step-label');
+  const textEl = document.getElementById('intro-text');
+  const nextBtn = document.getElementById('btn-intro-next');
+
+  const showSlide = () => {
+    const slide = STORY_DATA.introSlides[idx];
+    labelEl.textContent = slide.label;
+    textEl.classList.remove('visible');
+    setTimeout(() => {
+      textEl.textContent = slide.text;
+      textEl.classList.add('visible');
+    }, 140);
+    nextBtn.textContent = idx === STORY_DATA.introSlides.length - 1 ? 'Enter the Conservatory' : 'Continue';
+  };
+
+  nextBtn.onclick = () => {
+    AudioEngine.ensureContext();
+    AudioEngine.playClick(420);
+    if (idx < STORY_DATA.introSlides.length - 1) {
+      idx++;
+      showSlide();
+    } else {
+      startGameplay();
+    }
+  };
+  document.getElementById('btn-intro-skip').onclick = () => {
+    AudioEngine.ensureContext();
+    startGameplay();
+  };
+  showSlide();
+}
+
+function startGameplay() {
+  GameState.started = true;
+  saveGame();
+  showScreen('game-screen');
+  AudioEngine.setRoomAmbience(GameState.currentRoom);
+  renderCurrentScene();
+  updateHUD();
+  narrate('Tap glowing details to inspect. You can carry only one item at a time\u2014begin with the Herbarium.');
+}
+
+function refreshTitleScreen() {
+  const saved = loadSavedGame();
+  const contBtn = document.getElementById('btn-continue');
+  contBtn.disabled = !(saved && saved.started);
+}
+
+/* Bootstrap Events */
+window.addEventListener('DOMContentLoaded', () => {
+  initAtmosphere();
+  refreshTitleScreen();
+
+  // Start nostalgic rain & ambient piano score gently on the very first touch anywhere
+  let justBootedAudio = false;
+  const bootAudioOnce = () => {
+    if (!AudioEngine.isStarted()) {
+      AudioEngine.ensureContext();
+      AudioEngine.triggerLightningAndThunder(true);
+      justBootedAudio = true;
+      setTimeout(() => { justBootedAudio = false; }, 350);
+    }
+    window.removeEventListener('pointerdown', bootAudioOnce);
+  };
+  window.addEventListener('pointerdown', bootAudioOnce);
+
+  document.getElementById('btn-title-guide').onclick = () => { AudioEngine.ensureContext(); openGuideModal(); };
+  document.getElementById('btn-title-audio').onclick = () => {
+    if (justBootedAudio) return;
+    if (!AudioEngine.isStarted()) {
+      AudioEngine.ensureContext();
+      AudioEngine.triggerLightningAndThunder(true);
+    } else {
+      AudioEngine.toggleMute();
+    }
+  };
+
+  document.getElementById('btn-new-game').onclick = () => {
+    AudioEngine.ensureContext();
+    GameState = createInitialState();
+    saveGame();
+    playIntroSequence();
+  };
+
+  document.getElementById('btn-continue').onclick = () => {
+    AudioEngine.ensureContext();
+    const saved = loadSavedGame();
+    if (saved) {
+      GameState = saved;
+      startGameplay();
+    }
+  };
+
+  document.getElementById('btn-letter').onclick = () => { AudioEngine.ensureContext(); openLetterModal(); };
+  document.getElementById('btn-walkman').onclick = () => { AudioEngine.ensureContext(); openWalkmanModal(); };
+  document.getElementById('btn-notebook').onclick = () => { AudioEngine.ensureContext(); openNotebookModal(); };
+  document.getElementById('btn-guide').onclick = () => { AudioEngine.ensureContext(); openGuideModal(); };
+  document.getElementById('btn-pause').onclick = () => { AudioEngine.ensureContext(); openPauseModal(); };
+  document.getElementById('btn-item-slot').onclick = () => { AudioEngine.ensureContext(); putDownHeldItem(); };
+  document.getElementById('btn-lamp').onclick = () => { AudioEngine.ensureContext(); toggleLamp(); };
+  document.getElementById('btn-quick-lamp').onclick = () => { AudioEngine.ensureContext(); toggleLamp(); };
+
+  document.getElementById('modal-close').onclick = () => Modal.close();
+  document.getElementById('modal-backdrop').addEventListener('click', (ev) => {
+    if (ev.target.id === 'modal-backdrop') Modal.close();
+  });
+});
+</script>
+</body>
+</html>
